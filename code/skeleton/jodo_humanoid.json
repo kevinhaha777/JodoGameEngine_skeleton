@@ -1,0 +1,39 @@
+{
+  "name": "jodo_humanoid",
+  "note": "UE-style humanoid meant to share bone names and hierarchy with Quaternius' universal humanoid rig (UAL 1/2, Universal Base Characters). Provisional: names, count and rest pose are not yet checked against a Quaternius file (doc/SKELETON.md). Blender space: metres, Z up, facing -Y, T-pose; the character's left is +X. Bones whose name ends in _l are mirrored to _r.",
+  "bones": [
+    {"name": "root",        "parent": null,          "head": [0, 0, 0],            "tail": [0, 0, 0.1]},
+    {"name": "pelvis",      "parent": "root",        "head": [0, 0, 0.9167],       "tail": [0, 0, 1.0]},
+    {"name": "spine_01",    "parent": "pelvis",      "head": [0, 0, 1.0],          "tail": [0, 0, 1.1]},
+    {"name": "spine_02",    "parent": "spine_01",    "head": [0, 0, 1.1],          "tail": [0, 0, 1.22]},
+    {"name": "spine_03",    "parent": "spine_02",    "head": [0, 0, 1.22],         "tail": [0, 0, 1.45]},
+    {"name": "neck_01",     "parent": "spine_03",    "head": [0, 0, 1.45],         "tail": [0, 0, 1.55]},
+    {"name": "Head",        "parent": "neck_01",     "head": [0, 0, 1.55],         "tail": [0, 0, 1.75]},
+
+    {"name": "clavicle_l",  "parent": "spine_03",    "head": [0.02, 0, 1.40],      "tail": [0.17, 0, 1.42]},
+    {"name": "upperarm_l",  "parent": "clavicle_l",  "head": [0.17, 0, 1.42],      "tail": [0.45, 0, 1.42]},
+    {"name": "lowerarm_l",  "parent": "upperarm_l",  "head": [0.45, 0, 1.42],      "tail": [0.71, 0, 1.42]},
+    {"name": "hand_l",      "parent": "lowerarm_l",  "head": [0.71, 0, 1.42],      "tail": [0.80, 0, 1.42]},
+
+    {"name": "thumb_01_l",  "parent": "hand_l",      "head": [0.73, -0.025, 1.41], "tail": [0.76, -0.05, 1.40]},
+    {"name": "thumb_02_l",  "parent": "thumb_01_l",  "head": [0.76, -0.05, 1.40],  "tail": [0.785, -0.065, 1.395]},
+    {"name": "thumb_03_l",  "parent": "thumb_02_l",  "head": [0.785, -0.065, 1.395], "tail": [0.805, -0.075, 1.39]},
+    {"name": "index_01_l",  "parent": "hand_l",      "head": [0.80, -0.025, 1.42], "tail": [0.835, -0.025, 1.42]},
+    {"name": "index_02_l",  "parent": "index_01_l",  "head": [0.835, -0.025, 1.42], "tail": [0.86, -0.025, 1.42]},
+    {"name": "index_03_l",  "parent": "index_02_l",  "head": [0.86, -0.025, 1.42], "tail": [0.88, -0.025, 1.42]},
+    {"name": "middle_01_l", "parent": "hand_l",      "head": [0.80, -0.008, 1.42], "tail": [0.838, -0.008, 1.42]},
+    {"name": "middle_02_l", "parent": "middle_01_l", "head": [0.838, -0.008, 1.42], "tail": [0.866, -0.008, 1.42]},
+    {"name": "middle_03_l", "parent": "middle_02_l", "head": [0.866, -0.008, 1.42], "tail": [0.888, -0.008, 1.42]},
+    {"name": "ring_01_l",   "parent": "hand_l",      "head": [0.80, 0.01, 1.42],   "tail": [0.835, 0.01, 1.42]},
+    {"name": "ring_02_l",   "parent": "ring_01_l",   "head": [0.835, 0.01, 1.42],  "tail": [0.86, 0.01, 1.42]},
+    {"name": "ring_03_l",   "parent": "ring_02_l",   "head": [0.86, 0.01, 1.42],   "tail": [0.88, 0.01, 1.42]},
+    {"name": "pinky_01_l",  "parent": "hand_l",      "head": [0.795, 0.027, 1.42], "tail": [0.82, 0.027, 1.42]},
+    {"name": "pinky_02_l",  "parent": "pinky_01_l",  "head": [0.82, 0.027, 1.42],  "tail": [0.84, 0.027, 1.42]},
+    {"name": "pinky_03_l",  "parent": "pinky_02_l",  "head": [0.84, 0.027, 1.42],  "tail": [0.855, 0.027, 1.42]},
+
+    {"name": "thigh_l",     "parent": "pelvis",      "head": [0.09, 0, 0.91],      "tail": [0.09, 0, 0.49]},
+    {"name": "calf_l",      "parent": "thigh_l",     "head": [0.09, 0, 0.49],      "tail": [0.09, 0, 0.08]},
+    {"name": "foot_l",      "parent": "calf_l",      "head": [0.09, 0, 0.08],      "tail": [0.09, -0.12, 0.02]},
+    {"name": "ball_l",      "parent": "foot_l",      "head": [0.09, -0.12, 0.02],  "tail": [0.09, -0.20, 0.02]}
+  ]
+}
