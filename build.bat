@@ -11,5 +11,7 @@ if not exist "%OUT%" mkdir "%OUT%"
 python -I "%ROOT%code\compare_bones.py" "%SKEL%" "%OUT%\roundtrip.json" || exit /b 1
 if not "%~1"=="" (
   "%BLENDER%" --background --factory-startup --python-exit-code 1 --python "%ROOT%code\dump_bones.py" -- "%~f1" "%OUT%\reference.json" || exit /b 1
-  python -I "%ROOT%code\compare_bones.py" "%SKEL%" "%OUT%\reference.json"
+  python -I "%ROOT%code\compare_bones.py" "%SKEL%" "%OUT%\reference.json" || exit /b 1
+  python -I "%ROOT%code\compare_gltf.py" "%OUT%\jodo_humanoid.glb" "%~f1" || exit /b 1
+  "%BLENDER%" --background --factory-startup --python-exit-code 1 --python "%ROOT%code\check_animation.py" -- "%OUT%\jodo_humanoid.glb" "%~f1" || exit /b 1
 )
