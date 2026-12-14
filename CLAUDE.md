@@ -6,5 +6,8 @@
   read and compare it. `code/bones.py`, `code/compare_bones.py` and `code/compare_gltf.py` are plain Python (no bpy).
 - Bone names, parents and rest pose follow Quaternius' rig (read from UAL1_Standard.glb); after any change to the
   skeleton, `./build.sh <UAL .glb>` must still say `same` and `play the same`.
-- Quaternius' files are not kept here: put them in `tmp/` (ignored).
+- [doc/MODELS.md](doc/MODELS.md) for the model system (code/models/*.json, code/assemble.py): characters must stay
+  `same` as the skeleton after `./build.sh --models`; check holds by eye with `./run.sh preview`.
+- Weapons and props are low-poly; only characters need good models.
+- Quaternius' files are not kept here: put them in `tmp/` (ignored), or point JODO_MODELS at them.
 - Code comments are English only.

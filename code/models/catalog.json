@@ -1,0 +1,30 @@
+{
+  "note": "The model system's catalog: parts (skinned meshes: bodies, outfits, hair), weapons (rigid, held in a socket of sockets.json) and characters (parts plus a weapon per socket; `hide_covered`: the first part is the body, and its skin under the later parts is removed; `shapes`: shape key values, e.g. the outfits' `Size` that fits them to the Superhero bodies). Files are relative to the models folder (JODO_MODELS, else tmp/): Quaternius' CC0 packs, not kept in the repo (doc/MODELS.md). A weapon's `grip` is the point the hand closes on, `forward` the way its length points and `up` the way its edge or top points, all in its own file's units and axes after `scale`.",
+  "parts": {
+    "ranger_m":      {"file": "outfits/Modular Character Outfits - Fantasy[Standard]/Exports/glTF (Godot-Unreal)/Outfits/Male_Ranger.gltf"},
+    "ranger_f":      {"file": "outfits/Modular Character Outfits - Fantasy[Standard]/Exports/glTF (Godot-Unreal)/Outfits/Female_Ranger.gltf"},
+    "peasant_m":     {"file": "outfits/Modular Character Outfits - Fantasy[Standard]/Exports/glTF (Godot-Unreal)/Outfits/Male_Peasant.gltf"},
+    "peasant_f":     {"file": "outfits/Modular Character Outfits - Fantasy[Standard]/Exports/glTF (Godot-Unreal)/Outfits/Female_Peasant.gltf"},
+    "superhero_m":   {"file": "ubc/Universal Base Characters[Standard]/Base Characters/Godot - UE/Superhero_Male_FullBody.gltf"},
+    "superhero_f":   {"file": "ubc/Universal Base Characters[Standard]/Base Characters/Godot - UE/Superhero_Female_FullBody.gltf"},
+    "mannequin":     {"file": "ual/Universal Animation Library[Standard]/Unreal-Godot/UAL1_Standard.glb"}
+  },
+  "weapons": {
+    "sword_bronze":  {"file": "weapons/props/Exports/glTF/Sword_Bronze.gltf",   "scale": 1, "grip": [0, 0, -0.1],  "forward": [0, 0, 1], "up": [1, 0, 0]},
+    "axe_bronze":    {"file": "weapons/props/Exports/glTF/Axe_Bronze.gltf",     "scale": 1, "grip": [0, 0, -0.25], "forward": [0, 0, 1], "up": [-1, 0, 0]},
+    "pickaxe_bronze":{"file": "weapons/props/Exports/glTF/Pickaxe_Bronze.gltf", "scale": 1, "grip": [0, 0, -0.35], "forward": [0, 0, 1], "up": [1, 0, 0]},
+    "shield_wooden": {"file": "weapons/props/Exports/glTF/Shield_Wooden.gltf",  "scale": 1, "grip": [0, 0, 0],     "forward": [0, -1, 0], "up": [0, 0, 1]},
+    "sword":         {"file": "weapons/medieval/Medieval Weapons Pack by @Quaternius/FBX/Sword.fbx",        "scale": 0.2, "grip": [0, 0, -0.4], "forward": [0, 0, 1], "up": [1, 0, 0]},
+    "axe":           {"file": "weapons/medieval/Medieval Weapons Pack by @Quaternius/FBX/Axe.fbx",          "scale": 0.2, "grip": [0, 0, -1.0], "forward": [0, 0, 1], "up": [1, 0, 0]},
+    "dagger":        {"file": "weapons/medieval/Medieval Weapons Pack by @Quaternius/FBX/Dagger.fbx",       "scale": 0.2, "grip": [0, 0, -0.3], "forward": [0, 0, 1], "up": [1, 0, 0]},
+    "shield_round":  {"file": "weapons/medieval/Medieval Weapons Pack by @Quaternius/FBX/Shield_Round.fbx", "scale": 0.25, "grip": [0, 0, 0],  "forward": [0, -1, 0], "up": [0, 0, 1]}
+  },
+  "characters": {
+    "ranger_m":    {"parts": ["ranger_m"],    "hold": {"grip_r": "sword_bronze", "shield_l": "shield_wooden"}},
+    "ranger_f":    {"parts": ["ranger_f"],    "hold": {"grip_r": "axe_bronze"}},
+    "peasant_f":   {"parts": ["superhero_f", "peasant_f"], "hide_covered": true, "shapes": {"Size": 1}, "hold": {"grip_r": "pickaxe_bronze"}},
+    "peasant_m":   {"parts": ["superhero_m", "peasant_m"], "hide_covered": true, "shapes": {"Size": 1}, "hold": {"grip_r": "dagger"}},
+    "superhero_m": {"parts": ["superhero_m"], "hold": {"grip_r": "sword", "shield_l": "shield_round"}},
+    "mannequin":   {"parts": ["mannequin"],   "hold": {"grip_r": "sword_bronze", "back": "axe"}}
+  }
+}
