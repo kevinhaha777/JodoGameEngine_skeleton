@@ -189,7 +189,8 @@ def add_weapon(wid, w, socket_name, s, ours, models):
         opaque(mat)
     k = w.get("scale", 1.0)
     grip = [c * k for c in w.get("grip", [0, 0, 0])]
-    held = frame(grip, w.get("forward", [0, 0, 1]), w.get("up", [1, 0, 0]))
+    how = w["carry"] if s.get("carry") and "carry" in w else w
+    held = frame(grip, how.get("forward", [0, 0, 1]), how.get("up", [1, 0, 0]))
     at_rest = frame(s["at"], s["forward"], s["up"])
     target = at_rest @ held.inverted() @ Matrix.Scale(k, 4) @ obj.matrix_world
     obj.parent = ours

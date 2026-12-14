@@ -3,9 +3,11 @@
     blender --background --factory-startup --python code/preview.py -- UAL.glb OUT.png ACTION[@FRAME] CHAR.glb...
 
 FRAME is a fraction of the action (0..1, default 0.5). ACTION "rest" renders the rest pose. Workbench renderer
-with the models' textures, seen from the front-left.
+with the models' textures, seen from the front-left; PREVIEW_VIEW=side: from the characters' right, in a row
+going away from the eye (aiming poses).
 """
 import math
+import os
 import sys
 
 import bpy
@@ -44,12 +46,17 @@ def main():
             raise SystemExit("no action " + name)
         action = sorted(found, key=lambda a: len(a.name))[0]
 
+    side = os.environ.get("PREVIEW_VIEW") == "side"
     gap = 1.6
     for i, path in enumerate(chars):
         objs = new_objects(lambda: bpy.ops.import_scene.gltf(filepath=path))
         roots = [o for o in objs if o.parent is None]
         for r in roots:
-            r.location.x += (i - (len(chars) - 1) / 2) * gap
+            off = (i - (len(chars) - 1) / 2) * gap
+            if side:
+                r.location.y += off
+            else:
+                r.location.x += off
         if action:
             for a in (o for o in objs if o.type == "ARMATURE"):
                 play(a, action)
@@ -62,7 +69,7 @@ def main():
     scene.collection.objects.link(cam)
     cam.data.type = "ORTHO"
     cam.data.ortho_scale = width + 0.6
-    cam.location = Vector((-4.0, -12.0, 1.0)) * 1.0
+    cam.location = Vector((-12.0, 0, 1.0)) if side else Vector((-4.0, -12.0, 1.0))
     target = Vector((0, 0, 0.95))
     cam.rotation_euler = (target - cam.location).to_track_quat("-Z", "Y").to_euler()
     scene.camera = cam

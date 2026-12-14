@@ -1,10 +1,10 @@
 {
-  "note": "Where things are held, on code/skeleton/jodo_humanoid.json. Given at rest, in Blender space (metres, Z up, the body facing -Y, T-pose): `at` is the point, `forward` the way a held weapon's length points (its blade, its barrel), `up` the way its edge or top points. assemble.py turns each into an offset from `bone`, so the socket follows the bone in every animation.",
+  "note": "Where things are held, on code/skeleton/jodo_humanoid.json. Given at rest, in Blender space (metres, Z up, the body facing -Y, T-pose): `at` is the point, `forward` the way a held weapon's length points (its blade, its barrel), `up` the way its edge or top points. In the grips, forward x up (the socket's Y) runs along the fingers in both hands, so a gun's barrel does: hence `up` is the back of the right hand but the palm of the left. `carry` sockets (back, hip) hold a weapon by its `carry` axes when it has them (a gun: its barrel as forward), else by its grip axes. assemble.py turns each into an offset from `bone`, so the socket follows the bone in every animation.",
   "sockets": {
     "grip_r":   {"bone": "hand_r",     "at": [-0.83, 0.065, 1.41], "forward": [0, -1, 0], "up": [0, 0, 1]},
-    "grip_l":   {"bone": "hand_l",     "at": [0.83, 0.065, 1.41],  "forward": [0, -1, 0], "up": [0, 0, 1]},
+    "grip_l":   {"bone": "hand_l",     "at": [0.83, 0.065, 1.41],  "forward": [0, -1, 0], "up": [0, 0, -1]},
     "shield_l": {"bone": "lowerarm_l", "at": [0.6, 0.065, 1.5],    "forward": [0, 0, 1],  "up": [0, -1, 0]},
-    "back":     {"bone": "spine_03",   "at": [0, 0.16, 1.35],      "forward": [0, 0, 1],  "up": [1, 0, 0]},
-    "hip_l":    {"bone": "pelvis",     "at": [0.17, 0, 0.95],      "forward": [0, 0, -1], "up": [0, -1, 0]}
+    "back":     {"bone": "spine_03",   "at": [0, 0.16, 1.35],      "forward": [0, 0, 1],  "up": [1, 0, 0], "carry": true},
+    "hip_l":    {"bone": "pelvis",     "at": [0.17, 0, 0.95],      "forward": [0, 0, -1], "up": [0, -1, 0], "carry": true}
   }
 }

@@ -13,10 +13,17 @@ CC0 packs for now; low-poly weapons and props, better models only where they mat
 
 - `code/models/sockets.json`: where things are held. Each socket is a bone and, at rest, a point, a `forward`
   (the way a held weapon's length points) and an `up` (the way its edge or top points), in Blender space.
+  In `grip_r` and `grip_l` the third axis, forward x up, runs along the fingers in both hands, so a gun's barrel
+  does too: `up` is the back of the right hand but the palm of the left (swords are symmetric, unaffected).
+  `back` and `hip_l` are `carry` sockets: a weapon with `carry` axes hangs by those there.
 - `code/models/catalog.json`:
   - `parts`: skinned meshes (a body, an outfit) with our bone names, any rest pose.
   - `weapons`: rigid meshes, each with its `scale`, its `grip` (the point the hand closes on) and its own
-    `forward` and `up`, in the file's units and axes.
+    `forward` and `up`, in the file's units and axes; `carry`: other `forward` and `up` for the carry sockets.
+    A gun: `forward` is its handle axis taken straight up the gun ([0, 0, 1]: the fist in UAL's aiming clips is
+    square to the aim, so the real handle tilt would raise the barrel 15-40°), `up` is [0, -1, 0] (its barrel
+    then runs along the fingers), `grip` the middle of the handle (or a long gun's stock wrist); `carry` is its
+    barrel as forward and its top as up.
   - `characters`: `parts`, `hold` (socket -> weapon), `shapes` (shape key values) and `hide_covered`.
 - The packs themselves are not in the repo: `JODO_MODELS` (default `tmp/`) holds them, at the catalog's paths.
 
@@ -43,9 +50,11 @@ frame is the weapon's `grip` point with its `forward` as Z and `up` as X. That i
 
 ## Sockets, checked
 
-Rendered with `./run.sh preview` on UAL clips: `grip_r` in Sword_Idle, Sword_Attack, Walk_Loop; `shield_l` in
-Idle_Shield_Loop and Shield_OneShot (face out, the back of the hand); `back` (a two-handed axe). `grip_l`
-and `hip_l` are not yet checked by eye.
+Rendered with `./run.sh preview` on UAL clips: `grip_r` in Sword_Idle, Sword_Attack, Walk_Loop, and with guns
+in Pistol_Idle_Loop, Pistol_Aim_Neutral, Pistol_Shoot (side view, `PREVIEW_VIEW=side`: barrels level with the
+arms); `grip_l` with a pistol in Idle_Loop (mirrors the right); `shield_l` in Idle_Shield_Loop and Shield_OneShot
+(face out, the back of the hand); `back` with a two-handed axe, a rifle and a shotgun in Walk_Loop (barrel up).
+`hip_l` is not yet checked by eye. UAL has no two-handed rifle clip: long guns in `grip_r` use the pistol clips.
 
 ## Packs used (free Standard versions, CC0)
 
@@ -55,10 +64,12 @@ and `hip_l` are not yet checked by eye.
 | Modular Character Outfits - Fantasy | quaternius.itch.io/modular-character-outfits-fantasy | outfits (Ranger with body, Peasant) |
 | Fantasy Props MegaKit | quaternius.itch.io/fantasy-props-megakit | glTF, metres, grip at origin: sword, axe, pickaxe, shield |
 | Medieval Weapons Pack (2018) | quaternius.com/packs/medievalweapons.html (Google Drive) | FBX, about 5x size: sword, axe, dagger, round shield |
+| Ultimate Gun Pack (2019) | opengameart.org/content/low-poly-guns-pack | FBX, 40 guns, not to scale (own `scale` each): pistol, revolver, SMG, rifle, shotgun, sniper |
+| Kenney Blaster Kit 2.1 | opengameart.org/content/blaster-kit | GLB, sci-fi toy blasters (downloaded, not in the catalog yet) |
 | Universal Animation Library 1, 2 | quaternius.itch.io | the animations |
 
 ## Not yet
 
-- Guns: no gun pack yet (Kenney's Blaster Kit or Quaternius' guns, CC0); the pistol clips of UAL1 are there.
+- Kenney's blasters: their axes and grips are not measured yet.
 - Two-handed holds (the left hand on a two-handed weapon) are left to the animation.
 - JodoGameEngine still draws Fallout 4 mods (its doc/MODELS.md); reading these .glb files there is next.
