@@ -1,4 +1,4 @@
-"""Compare the bone nodes of two .glb files as an engine sees them: local translation, rotation and scale, by name.
+"""Compare the bone nodes of two .glb (or .gltf) files as an engine sees them: local translation, rotation and scale, by name.
 Same names, parents and rest transforms mean one file's animations play on the other's skeleton with no retarget.
 Plain Python (no bpy). Exit 1 when names or parents differ, or a transform is off by more than the tolerances.
 
@@ -14,6 +14,8 @@ import sys
 def read_glb(path):
     with open(path, "rb") as f:
         data = f.read()
+    if path.lower().endswith(".gltf"):
+        return json.loads(data)
     magic, _, _ = struct.unpack_from("<4sII", data, 0)
     if magic != b"glTF":
         raise SystemExit("not a .glb: " + path)
