@@ -25,6 +25,9 @@ CC0 packs for now; low-poly weapons and props, better models only where they mat
     then runs along the fingers), `grip` the middle of the handle (or a long gun's stock wrist); `carry` is its
     barrel as forward and its top as up.
   - `characters`: `parts`, `hold` (socket -> weapon), `shapes` (shape key values) and `hide_covered`.
+  - `garments`: built as characters are (`parts`, `shapes`), each alone: a body and the clothes that go over it,
+    one `.glb` each, for an engine to layer (JodoGameEngine draws a garment only where its panels are whole). The
+    female set: `f_body` (Superhero, underwear), `f_shirt`, `f_trousers` (Peasant), `f_vest`, `f_hood` (Ranger).
 - The packs themselves are not in the repo: `JODO_MODELS` (default `tmp/`) holds them, at the catalog's paths.
 
 ## assemble.py

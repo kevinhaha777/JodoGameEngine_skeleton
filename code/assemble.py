@@ -253,9 +253,11 @@ def main():
     with open(sock_path, encoding="utf-8") as f:
         sockets = json.load(f)["sockets"]
     os.makedirs(out_dir, exist_ok=True)
-    ids = argv[5:] or list(cat["characters"])
+    # garments: built like characters, each alone, for an engine to layer over a body
+    entries = {**cat["characters"], **{k: v for k, v in cat.get("garments", {}).items() if k != "note"}}
+    ids = argv[5:] or list(entries)
     for cid in ids:
-        ch = cat["characters"][cid]
+        ch = entries[cid]
         files = [cat["parts"][p]["file"] for p in ch["parts"]] + [cat["weapons"][w]["file"] for w in ch.get("hold", {}).values()]
         lost = [f for f in files if not os.path.exists(os.path.join(models, f))]
         if lost:

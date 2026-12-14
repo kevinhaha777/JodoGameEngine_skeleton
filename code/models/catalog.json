@@ -7,7 +7,15 @@
     "peasant_f":     {"file": "outfits/Modular Character Outfits - Fantasy[Standard]/Exports/glTF (Godot-Unreal)/Outfits/Female_Peasant.gltf"},
     "superhero_m":   {"file": "ubc/Universal Base Characters[Standard]/Base Characters/Godot - UE/Superhero_Male_FullBody.gltf"},
     "superhero_f":   {"file": "ubc/Universal Base Characters[Standard]/Base Characters/Godot - UE/Superhero_Female_FullBody.gltf"},
-    "mannequin":     {"file": "ual/Universal Animation Library[Standard]/Unreal-Godot/UAL1_Standard.glb"}
+    "mannequin":     {"file": "ual/Universal Animation Library[Standard]/Unreal-Godot/UAL1_Standard.glb"},
+    "peasant_body_f":    {"file": "outfits/Modular Character Outfits - Fantasy[Standard]/Exports/glTF (Godot-Unreal)/Modular Parts/Female_Peasant_Body.gltf"},
+    "peasant_arms_f":    {"file": "outfits/Modular Character Outfits - Fantasy[Standard]/Exports/glTF (Godot-Unreal)/Modular Parts/Female_Peasant_Arms.gltf"},
+    "peasant_legs_f":    {"file": "outfits/Modular Character Outfits - Fantasy[Standard]/Exports/glTF (Godot-Unreal)/Modular Parts/Female_Peasant_Legs.gltf"},
+    "peasant_feet_f":    {"file": "outfits/Modular Character Outfits - Fantasy[Standard]/Exports/glTF (Godot-Unreal)/Modular Parts/Female_Peasant_Feet.gltf"},
+    "ranger_body_f":     {"file": "outfits/Modular Character Outfits - Fantasy[Standard]/Exports/glTF (Godot-Unreal)/Modular Parts/Female_Ranger_Body.gltf"},
+    "ranger_belts_f":    {"file": "outfits/Modular Character Outfits - Fantasy[Standard]/Exports/glTF (Godot-Unreal)/Modular Parts/Female_Ranger_Body_Belts.gltf"},
+    "ranger_pauldrons_f": {"file": "outfits/Modular Character Outfits - Fantasy[Standard]/Exports/glTF (Godot-Unreal)/Modular Parts/Female_Ranger_Acc_Pauldrons.gltf"},
+    "ranger_hood_f":     {"file": "outfits/Modular Character Outfits - Fantasy[Standard]/Exports/glTF (Godot-Unreal)/Modular Parts/Female_Ranger_Head_Hood.gltf"}
   },
   "weapons": {
     "sword_bronze":  {"file": "weapons/props/Exports/glTF/Sword_Bronze.gltf",   "scale": 1, "grip": [0, 0, -0.1],  "forward": [0, 0, 1], "up": [1, 0, 0]},
@@ -24,6 +32,14 @@
     "rifle":        {"file": "guns/quaternius/Ultimate Gun Pack - July 2019/FBX/AssaultRifle_1.fbx", "scale": 0.3, "grip": [0.05, 0, -0.05], "forward": [0, 0, 1], "up": [0, -1, 0], "carry": {"forward": [1, 0, 0], "up": [0, 0, 1]}},
     "shotgun":      {"file": "guns/quaternius/Ultimate Gun Pack - July 2019/FBX/Shotgun_1.fbx", "scale": 0.19, "grip": [0.04, 0, -0.16], "forward": [0, 0, 1], "up": [0, -1, 0], "carry": {"forward": [1, 0, 0], "up": [0, 0, 1]}},
     "sniper":       {"file": "guns/quaternius/Ultimate Gun Pack - July 2019/FBX/SniperRifle_1.fbx", "scale": 0.165, "grip": [-0.17, 0, -0.29], "forward": [0, 0, 1], "up": [0, -1, 0], "carry": {"forward": [1, 0, 0], "up": [0, 0, 1]}}
+  },
+  "garments": {
+    "note": "Each built alone on our skeleton, for an engine to layer: a body, and what goes over it. The outfits' `Size` fits them to the Superhero body, as in the characters.",
+    "f_body":     {"parts": ["superhero_f"]},
+    "f_shirt":    {"parts": ["peasant_body_f", "peasant_arms_f"], "shapes": {"Size": 1}},
+    "f_trousers": {"parts": ["peasant_legs_f", "peasant_feet_f"], "shapes": {"Size": 1}},
+    "f_vest":     {"parts": ["ranger_body_f", "ranger_belts_f", "ranger_pauldrons_f"], "shapes": {"Size": 1}},
+    "f_hood":     {"parts": ["ranger_hood_f"]}
   },
   "characters": {
     "ranger_m":    {"parts": ["ranger_m"],    "hold": {"grip_r": "sword_bronze", "shield_l": "shield_wooden"}},
