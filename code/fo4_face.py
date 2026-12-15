@@ -290,6 +290,8 @@ def deform(positions, morphs, tri, facebones, skeleton, offsets):
         local = _mat(t, rot, s)
         if posed and name in offsets:
             pos, deg, scl = offsets[name]
+            if not scl[1] and not scl[2]:
+                scl = [scl[0]] * 3  # the regions scale a bone whole (only x is given)
             dm = _mul(_mul([[1, 0, 0, pos[0]], [0, 1, 0, pos[1]], [0, 0, 1, pos[2]], [0, 0, 0, 1]], _euler(deg)),
                       [[1 + scl[0], 0, 0, 0], [0, 1 + scl[1], 0, 0], [0, 0, 1 + scl[2], 0], [0, 0, 0, 1]])
             local = _mul(local, dm)
@@ -297,10 +299,12 @@ def deform(positions, morphs, tri, facebones, skeleton, offsets):
         cache[name] = m
         return m
 
+    # in the shape's own space: to the bone by its skin transform, moved as the face has it, back
     moves = {}
-    for b in facebones["bone_names"]:
+    for b, (t, rot, sc) in zip(facebones["bone_names"], facebones["skin_to_bone"]):
         if b in skeleton:
-            moves[b] = _mul(world(b, True), _inv(world(b, False)))
+            stb = _mat(t, rot, sc)
+            moves[b] = _mul(_inv(stb), _mul(_mul(_inv(world(b, False)), world(b, True)), stb))
     for k, (bs, ws) in enumerate(zip(facebones["bones"], facebones["weights"])):
         tot = [0.0, 0.0, 0.0]
         wsum = 0.0
