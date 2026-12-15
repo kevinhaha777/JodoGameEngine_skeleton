@@ -5,7 +5,8 @@ Plain Python (no bpy).
 
 The save (.fos) holds the player's change form (NPC_ 0x7): its head parts, hair colour, morph presets (keys the race
 names, morphs of the head's chargen .tri) and face regions (an ID of the race's facial bone regions file and nine
-values: position, rotation, scale, each x y z, from -1 to 1 of the region's minima and maxima). `deform` puts them on
+values: position, rotation, scale, each x y z, from -1 to 1 of the region's minima and maxima), and the body's weight
+(thin, muscular, fat; `weight_scales`: how much it thickens each skin bone). `deform` puts them on
 a head: the morphs from the .tri, then each region's face bones moved, turned and scaled as the game does, the head's
 vertices following the face bones they are weighted to (the head's `_facebones` .nif).
 """
@@ -144,7 +145,32 @@ def _face(p, named, ref_in):
                 tints = [(i, col, v) for i, col, v in rows if v > 0]
                 break
     # head parts: a run of 3-byte references to head part records before the morphs
-    return {"regions": regions, "morphs": morphs, "tints": tints, "head": p[:at]}
+    # the body's weight is the record's end: thin, muscular, fat, together 1
+    weight = struct.unpack_from("<3f", p, len(p) - 12)
+    if not (all(0 <= w <= 1 for w in weight) and abs(sum(weight) - 1) < 0.01):
+        weight = None
+    return {"regions": regions, "morphs": morphs, "tints": tints, "weight": weight, "head": p[:at]}
+
+
+# ---- the race: how the body's weight thickens its bones
+
+def weight_scales(plugin, weight, race=0x13746, female=True):
+    """{skin bone: (x, y, z) scale along its own axes} at the body weight (thin, muscular, fat), as the plugin (the
+    last one to change the race) has them: each bone's three scales, blended by the weight (x, its length, stays)."""
+    out = {}
+    for _, fid, subs in records(plugin, {"RACE"}):
+        if fid & 0xFFFFFF != race:
+            continue
+        sex = bone = None
+        for st, v in subs:
+            if st == "BSMP":
+                sex, = struct.unpack("<I", v)
+            elif st == "BSMB":
+                bone = v.rstrip(b"\0").decode("latin1")
+            elif st == "BSMS" and len(v) == 36 and sex == int(female):
+                f = struct.unpack("<9f", v)
+                out[bone] = tuple(sum(w * f[3 * k + c] for k, w in enumerate(weight)) for c in range(3))
+    return out
 
 
 # ---- the race: its tint layers
@@ -370,6 +396,7 @@ def main():
     face, plugins = read_save(sys.argv[1])
     print("plugins:", ", ".join(plugins))
     print("morph presets:", {hex(k): round(v, 3) for k, v in face["morphs"].items()})
+    print("body weight (thin, muscular, fat):", face["weight"] and [round(w, 3) for w in face["weight"]])
     print("regions: %d" % len(face["regions"]))
     for rid, v in sorted(face["regions"].items()):
         print("  %d: %s" % (rid, " ".join("%.2f" % x for x in v)))

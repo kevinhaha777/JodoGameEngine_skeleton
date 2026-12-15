@@ -151,8 +151,9 @@ def size_skeleton(ours, bones, torso, fo4, place=()):
     play on it, but is as long as the body's. The torso (`torso`: the bones between the pelvis and the neck, which
     FO4 splits otherwise) is one part, scaled whole to the body's pelvis-to-neck height; every other bone FO4 has
     is as long as FO4's; the rest (finger tips, toes' ends) as their parent is scaled. The pelvis is at the
-    body's height. The joints in `place` (where a limb leaves the torso: shoulders, neck, hips) are where the
-    body has them, moved as the torso is (by the hips' middle), so the limb turns where its mesh does.
+    body's height. The joints in `place` (where a limb leaves the torso: shoulders, neck, hips; and the head's)
+    are where the body has them, moved as the torso is (by the hips' middle), so the limb turns where its mesh
+    does and the neck keeps the body's lean (on ours, more upright, the head tips back and the neck shows long).
     `fo4`: our bone -> its FO4 joint, in our space, at the mod's size."""
     rest = {b.name: (b.head_local.copy(), b.tail_local.copy()) for b in ours.data.bones}
     top = rest["neck_01"][0] - rest["pelvis"][0]
@@ -215,7 +216,33 @@ def read_shapes(spec, src):
                 continue
             if sh.get("face"):
                 s = dict(s, positions=save_face(s, src, sh["face"]))
+            s = dict(s, positions=weighted(s, src))
             out.append((s, sh))
+    return out
+
+
+def weighted(shape, src):
+    """The shape's vertices at the body weight of the user's latest save: the game scales each skin bone (neck,
+    collarbones, belly, hips, ...) across its length by it, and the vertices follow by their weights."""
+    save = the_save(src)
+    if not save or not shape["weights"]:
+        return shape["positions"]
+    scales = save["scales"]
+    parts = []
+    for n, (t, r, s) in zip(shape["bone_names"], shape["skin_to_bone"]):
+        rot = Matrix((r[0:3], r[3:6], r[6:9]))
+        parts.append((rot * s, Vector(t), rot.transposed() * (1 / s), Vector(scales[n]) - Vector((1, 1, 1))) if n in scales else None)
+    out = []
+    for p, bs, ws in zip(shape["positions"], shape["bones"], shape["weights"]):
+        p = Vector(p)
+        total = sum(w for w in ws if w > 0) or 1.0
+        move = Vector()
+        for b, w in zip(bs, ws):
+            if w > 0 and parts[b]:
+                rot, t, back, more = parts[b]
+                q = rot @ p + t
+                move += back @ Vector((q.x * more.x, q.y * more.y, q.z * more.z)) * (w / total)
+        out.append(tuple(p + move))
     return out
 
 
@@ -223,13 +250,15 @@ FACE = None  # fo4.json's `face`: where the player's face is read from (fo4_face
 _face_cache = {}
 
 
-def save_face(shape, src, part):
-    """A head part's vertices with the face of the user's latest save (code/fo4_face.py): `part` names its chargen
-    `tri` and its `facebones` shape (the same vertices, weighted to the face bones)."""
+def the_save(src):
+    """What the user's latest save says of the body (code/fo4_face.py), read once: {morphs, skel, offsets, tints,
+    scales}; None without a save."""
+    if not FACE:
+        return None
     if "save" not in _face_cache:
         save = fo4_face.latest_save(FACE["saves"])
         if not save:
-            print("no save in %s: the head as it is" % ", ".join(FACE["saves"]))
+            print("no save in %s: the body and head as they are" % ", ".join(FACE["saves"]))
             _face_cache["save"] = None
         else:
             face, _ = fo4_face.read_save(save)
@@ -240,17 +269,24 @@ def save_face(shape, src, part):
             morphs = {names[k]: v for k, v in face["morphs"].items() if k in names}
             print("face from %s: morphs %s, %d regions moving %d face bones, %d tint layers" % (
                 os.path.basename(save), morphs, len(face["regions"]), len(offsets), len(face["tints"])))
-            _face_cache["save"] = (morphs, skel, offsets)
-            _face_cache["tints"] = face["tints"]
-    if not _face_cache["save"]:
+            scales = fo4_face.weight_scales(src.data(FACE["tint_race"]), face["weight"]) if face["weight"] else {}
+            print("body weight %s: %d bones scaled" % (face["weight"] and tuple(round(w, 3) for w in face["weight"]), len(scales)))
+            _face_cache["save"] = {"morphs": morphs, "skel": skel, "offsets": offsets, "tints": face["tints"], "scales": scales}
+    return _face_cache["save"]
+
+
+def save_face(shape, src, part):
+    """A head part's vertices with the face of the user's latest save: `part` names its chargen `tri` and its
+    `facebones` shape (the same vertices, weighted to the face bones)."""
+    save = the_save(src)
+    if not save:
         return shape["positions"]
-    morphs, skel, offsets = _face_cache["save"]
     tri = fo4_face.read_tri(src.data(part["tri"]))[0] if part.get("tri") else {}
     fb = nif.Nif(part["facebones"], src.data(part["facebones"])).shapes()[0]
     if len(shape["positions"]) != len(fb["positions"]):
         print("%s: %d vertices, its facebones %d: as it is" % (shape["name"], len(shape["positions"]), len(fb["positions"])))
         return shape["positions"]
-    return fo4_face.deform(shape["positions"], morphs, tri, fb, skel, offsets)
+    return fo4_face.deform(shape["positions"], save["morphs"], tri, fb, save["skel"], save["offsets"])
 
 
 def build(mid, spec, bones, ours, src, models):
@@ -405,12 +441,13 @@ def fit_over(objs, body_glb, gap):
 def tint_layers(src):
     """The save's tint layers as the face texture takes them: [(texture path, colour or None, value, blend)], the
     colour None for a detail that has its own (brows, moles, freckles). Skin tone is the shape's own tint."""
-    if not FACE or not _face_cache.get("tints"):
+    save = the_save(src)
+    if not save or not save["tints"]:
         return []
     plugin = src.data(FACE["tint_race"])
     opts = fo4_face.tint_options(plugin, fo4_face.colors(src.data(FACE["race"]), plugin))
     out = []
-    for idx, col, val in _face_cache["tints"]:
+    for idx, col, val in save["tints"]:
         texs, blend, by_color = opts.get(idx, ([], 0, {}))
         if not texs or not texs[0] or "skintone" in texs[0].lower():
             continue

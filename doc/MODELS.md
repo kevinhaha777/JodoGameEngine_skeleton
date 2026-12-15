@@ -92,7 +92,8 @@ what is not there. These files are the mods' and the game's: for the user's own 
   which FO4 splits otherwise) is one part, scaled whole to the body's pelvis-to-neck height; every other bone FO4
   has (arms, legs, hands, fingers, neck, head) is as long as FO4's. `./build.sh` checks it with
   `compare_gltf.py --sized` against ours: the same bones, each turning the same; where the joints are may differ.
-  The joints where a limb leaves the torso (fo4.json's `place`: shoulders, neck, hips) are where the body has them,
+  The joints where a limb leaves the torso (fo4.json's `place`: shoulders, neck, hips), and the
+  head's, so the neck leans as the mod's, are where the body has them,
   so a limb turns where its mesh does; the clavicles' mesh stays with the torso. The engine plays clips from each
   model's own rest places (`anim::on_rig`'s `rest`), so the same clips play.
 - `bones` maps each of our bones to the FO4 bones whose weights it takes (twist, fat, breast, finger and the KS
@@ -113,6 +114,10 @@ what is not there. These files are the mods' and the game's: for the user's own 
   minima and maxima); the head follows the face bones by its `_facebones` weights. `python3 -I code/fo4_face.py
   SAVE.fos` prints them. With it the save's head parts: HiPolyFaces' seamless head, The Eyes of Beauty's eyes and
   lashes, KS Hairdos' Da Bomb Hat with the game's longshoreman's cap (`fo4_hair_dabomb`, `h_ks_dabomb`).
+- The save's body weight (thin, muscular, fat: the end of the player's record) thickens the body as the race says:
+  HumanRace gives each skin bone (neck, collarbones, arms, belly, hips, ...) a scale across its length for each of the
+  three, blended by the weight; the vertices follow (`weighted`), body, head and garments alike. Without it the neck
+  and waist are too thin.
 - The save's make-up and marks (tint layers) are painted on the head's texture: an option of the race with one
   texture is a mask in the save's colour, one with three a detail in its own (by its alpha); each is put on by the
   blend the race gives it (over, soft light, ...).
