@@ -2,10 +2,12 @@
 Same names, parents and rest transforms mean one file's animations play on the other's skeleton with no retarget.
 Plain Python (no bpy). Exit 1 when names or parents differ, or a transform is off by more than the tolerances.
 
-    python3 -I code/compare_gltf.py OURS.glb THEIRS.glb [--tol METRES] [--deg DEGREES] [--part]
+    python3 -I code/compare_gltf.py OURS.glb THEIRS.glb [--tol METRES] [--deg DEGREES] [--part] [--sized]
 
 --part: OURS is a part of THEIRS (first-person arms of the whole body): bones only theirs, and bones only ours
 (added at the ends, such as `camera`), are listed but allowed; the bones in both must match.
+--sized: OURS is THEIRS made another size (a mod's body: the same bones, each as long as the mod's): bone lengths
+may differ, but each bone must point the same way and turn the same, so the same clips play on it.
 """
 import argparse
 import json
@@ -65,6 +67,7 @@ def main():
     ap.add_argument("--tol", type=float, default=0.001)
     ap.add_argument("--deg", type=float, default=0.1)
     ap.add_argument("--part", action="store_true")
+    ap.add_argument("--sized", action="store_true")
     a = ap.parse_args()
     o = bone_nodes(read_glb(a.ours))
     t = bone_nodes(read_glb(a.theirs))
@@ -73,7 +76,13 @@ def main():
     extra = sorted(set(o) - set(t))
     both = sorted(set(o) & set(t))
     parents = [n for n in both if o[n]["parent"] != t[n]["parent"]]
-    moved = [(math.dist(o[n]["t"], t[n]["t"]), n) for n in both]
+    if a.sized:
+        moved = [(math.degrees(math.acos(max(-1.0, min(1.0, sum(x * y for x, y in zip(o[n]["t"], t[n]["t"])) /
+                                                       (math.hypot(*o[n]["t"]) * math.hypot(*t[n]["t"])))))), n)
+                 if math.hypot(*o[n]["t"]) > 1e-6 and math.hypot(*t[n]["t"]) > 1e-6
+                 else (abs(math.hypot(*o[n]["t"]) - math.hypot(*t[n]["t"])) * 1000, n) for n in both]
+    else:
+        moved = [(math.dist(o[n]["t"], t[n]["t"]), n) for n in both]
     turned = [(angle(o[n]["r"], t[n]["r"]), n) for n in both]
     scaled = [(max(abs(x - y) for x, y in zip(o[n]["s"], t[n]["s"])), n) for n in both]
 
@@ -85,7 +94,8 @@ def main():
     for n in parents:
         print("parent of %s: ours %s, theirs %s" % (n, o[n]["parent"], t[n]["parent"]))
     bad = 0
-    for what, rows, tol, unit in (("translation", moved, a.tol, "m"), ("rotation", turned, a.deg, "deg"),
+    for what, rows, tol, unit in (("direction" if a.sized else "translation", moved, a.deg if a.sized else a.tol,
+                                   "deg" if a.sized else "m"), ("rotation", turned, a.deg, "deg"),
                                   ("scale", scaled, a.tol, "")):
         worst = max(rows) if rows else (0, "-")
         off = [r for r in rows if r[0] > tol]
@@ -94,7 +104,8 @@ def main():
         for d, n in sorted(off, reverse=True)[:10]:
             print("  %s off by %.5f %s" % (n, d, unit))
     ok = not (parents or bad) and (a.part or not (missing or extra))
-    print("rest pose as an engine sees it: " + ("same" if ok else "DIFFERS"))
+    print(("bones as an engine sees them (lengths aside): " if a.sized else "rest pose as an engine sees it: ")
+          + ("same" if ok else "DIFFERS"))
     sys.exit(0 if ok else 1)
 
 

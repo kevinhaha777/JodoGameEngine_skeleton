@@ -5,7 +5,7 @@
 
 Each shape of a .nif (code/nif.py) is posed from its own bind pose to our rest pose: the FO4 space turned to ours
 (facing -Y, the pelvis at our pelvis's height), then each of our bones' FO4 bones moved so their joint sits on ours,
-turned so the bone points the way ours does, and stretched along it to our length; a vertex is moved by its
+turned so the bone points the way ours does, and scaled whole to our length (each part keeps its shape); a vertex is moved by its
 weights' blend of those. The weights go to our bones as fo4.json maps them, so the model is bound to our
 skeleton at rest and plays UAL's clips with no retarget.
 """
@@ -21,6 +21,25 @@ import ba2  # noqa: E402
 import nif  # noqa: E402
 
 TEXTURE_SIZE = 2048
+
+
+METRE = None  # FO4 units a metre, from fo4.json's `metre`
+TORSO = None  # fo4.json's `torso`: our bones scaled as one part when our skeleton is made a body's size
+SKELETONS = None  # where a body's skeleton is written (beside ours)
+
+
+def save_skeleton(ours, name):
+    """Our skeleton at a body's size, as ours is kept: NAME.blend (the armature alone, for assemble.py) and
+    NAME.glb (to compare)."""
+    for o in list(bpy.data.objects):
+        if o is not ours:
+            bpy.data.objects.remove(o, do_unlink=True)
+    base = os.path.join(SKELETONS, name)
+    bpy.ops.wm.save_as_mainfile(filepath=base + ".blend", copy=True)
+    bpy.ops.object.select_all(action="DESELECT")
+    ours.select_set(True)
+    bpy.ops.export_scene.gltf(filepath=base + ".glb", export_format="GLB", use_selection=True,
+                              export_animations=False)
 
 
 def mirror(name):
@@ -42,35 +61,65 @@ def full_map(bones):
 
 
 class Sources:
-    """A file named in fo4.json: a path under the mods folder, or `ba2:ARCHIVE:PATH`, a file in one of the game's
-    archives (the first of `game` folders that exists, or JODO_FO4)."""
+    """A file named in fo4.json: a path under the mods folder, or `game:PATH`, found as the game finds it in its
+    `Data` folder (the first of fo4.json's `game` that exists, or JODO_FO4): a loose file first, then the mods'
+    archives, then the game's own (`Fallout4 - *.ba2`)."""
 
     def __init__(self, mods, game_dirs, cache):
-        self.mods, self.cache, self.archives = mods, cache, {}
+        self.mods, self.cache = mods, cache
         dirs = [os.environ["JODO_FO4"]] if os.environ.get("JODO_FO4") else []
         dirs += [os.path.expanduser(d) for d in game_dirs]
         self.game = next((d for d in dirs if os.path.isdir(d)), None)
+        self.loose, self.archives = {}, []
+        if self.game:
+            for root, _, files in os.walk(self.game):
+                for f in files:
+                    full = os.path.join(root, f)
+                    self.loose[os.path.relpath(full, self.game).replace(os.sep, "/").lower()] = full
+            names = sorted(f for f in os.listdir(self.game) if f.lower().endswith(".ba2"))
+            mods_first = [f for f in names if not f.startswith("Fallout4 - ")] + [f for f in names if f.startswith("Fallout4 - ")]
+            self.archive_names = mods_first
+        self.opened = {}
+
+    def find(self, name):
+        """Where a `game:` file is: ("loose", path) or ("ba2", archive), or None."""
+        inner = name[5:].lower()
+        if inner in self.loose:
+            return "loose", self.loose[inner]
+        for a in getattr(self, "archive_names", []):
+            if a not in self.opened:
+                try:
+                    self.opened[a] = ba2.Ba2(os.path.join(self.game, a))
+                except SystemExit:
+                    self.opened[a] = None
+            arc = self.opened[a]
+            if arc and inner in arc.index:
+                return "ba2", a
+        return None
 
     def exists(self, name):
-        if not name.startswith("ba2:"):
-            return os.path.exists(os.path.join(self.mods, name))
-        _, arc, inner = name.split(":", 2)
-        return bool(self.game) and os.path.exists(os.path.join(self.game, arc))
+        if name.startswith("game:"):
+            return bool(self.game) and self.find(name) is not None
+        return os.path.exists(os.path.join(self.mods, name))
 
     def data(self, name):
-        if not name.startswith("ba2:"):
+        if not name.startswith("game:"):
             with open(os.path.join(self.mods, name), "rb") as f:
                 return f.read()
-        _, arc, inner = name.split(":", 2)
-        if arc not in self.archives:
-            self.archives[arc] = ba2.Ba2(os.path.join(self.game, arc))
-        return self.archives[arc].read(inner)
+        kind, where = self.find(name)
+        if kind == "loose":
+            with open(where, "rb") as f:
+                return f.read()
+        return self.opened[where].read(name[5:])
 
     def path(self, name):
-        """A file Blender can open: a mods file as it is, an archived one written to the cache."""
-        if not name.startswith("ba2:"):
+        """A file Blender can open: a loose file as it is, an archived one written to the cache."""
+        if not name.startswith("game:"):
             return os.path.join(self.mods, name)
-        out = os.path.join(self.cache, name.split(":", 2)[2].replace("/", "_"))
+        kind, where = self.find(name)
+        if kind == "loose":
+            return where
+        out = os.path.join(self.cache, name[5:].replace("/", "_"))
         if not os.path.exists(out):
             os.makedirs(self.cache, exist_ok=True)
             with open(out, "wb") as f:
@@ -92,22 +141,88 @@ def rotation_between(a, b):
     return a.rotation_difference(b).to_matrix()
 
 
-def build(mid, spec, bones, ours, src):
-    shapes = []
+def size_skeleton(ours, bones, torso, fo4):
+    """Our skeleton made the mod body's size, part by part: each bone still points and turns as ours, so the
+    same clips play on it, but is as long as the body's. The torso (`torso`: the bones between the pelvis and the
+    neck, which FO4 splits otherwise) is one part, scaled whole to the body's pelvis-to-neck height; every other
+    bone FO4 has is as long as FO4's; the rest (finger tips, toes' ends) as their parent is scaled. The pelvis is
+    at the body's height. `fo4`: our bone -> its FO4 joint, in our space, at the mod's size."""
+    rest = {b.name: (b.head_local.copy(), b.tail_local.copy()) for b in ours.data.bones}
+    top = rest["neck_01"][0] - rest["pelvis"][0]
+    t_scale = (fo4["neck_01"] - fo4["pelvis"]).length / top.length
+    head, scale = {}, {}
+    order = sorted(ours.data.bones, key=lambda b: len(b.parent_recursive))
+    for b in order:
+        h, _ = rest[b.name]
+        p = b.parent.name if b.parent else None
+        if p is None:
+            head[b.name], scale[b.name] = h.copy(), 1.0
+            continue
+        off = h - rest[p][0]
+        if b.name == "pelvis":
+            head[b.name] = head[p] + off * (fo4["pelvis"].z - head[p].z) / off.z
+        elif b.name in torso:
+            head[b.name] = head[p] + off * t_scale
+        elif b.name in fo4 and p in fo4 and off.length > 1e-6:
+            head[b.name] = head[p] + off.normalized() * (fo4[b.name] - fo4[p]).length
+        else:
+            head[b.name] = head[p] + off * scale[p]
+        # how this bone's own length scales: its aimed child's, else its parent's
+        aim = bones.get(b.name, {}).get("aim")
+        kid = next((c.name for c in b.children if aim and aim in bones.get(c.name, {}).get("from", [])), None)
+        if b.name in torso or b.name == "pelvis":
+            scale[b.name] = t_scale
+        elif kid and kid in fo4 and b.name in fo4:
+            scale[b.name] = (fo4[kid] - fo4[b.name]).length / (rest[kid][0] - h).length
+        else:
+            scale[b.name] = scale[p]
+    bpy.context.view_layer.objects.active = ours
+    bpy.ops.object.mode_set(mode="EDIT")
+    for e in ours.data.edit_bones:
+        h, t = rest[e.name]
+        roll = e.roll
+        e.head = head[e.name]
+        e.tail = head[e.name] + (t - h) * scale[e.name]
+        e.roll = roll
+    bpy.ops.object.mode_set(mode="OBJECT")
+    return t_scale
+
+
+def read_shapes(spec, src):
+    out = []
     for sh in spec["shapes"]:
-        shapes.extend((s, sh) for s in nif.Nif(sh["file"], src.data(sh["file"])).shapes())
+        out.extend((s, sh) for s in nif.Nif(sh["file"], src.data(sh["file"])).shapes()
+                   if not sh.get("only") or s["name"] in sh["only"])
+    return out
+
+
+def build(mid, spec, bones, ours, src, models):
+    shapes = read_shapes(spec, src)
+    # a garment is placed as the body it is made for (`on`): that body's joints and floor
+    frame = read_shapes(models[spec["on"]], src) if spec.get("on") else shapes
     heads = {}
-    for s, _ in shapes:
-        heads.update(binds(s))
-    # FO4 to ours: turn 180 about Z, scale so the pelvis is at ours, the floor at 0
-    floor = min(p[2] for s, sh in shapes for p in s["positions"] if sh.get("floor", True))
+    for s, _ in frame + shapes:
+        for n, h in binds(s).items():
+            heads.setdefault(n, h)
+    # FO4 to ours: turn 180 about Z, the floor at 0, at the mod's own size (METRE units a metre), else scaled
+    # so the pelvis is at ours
+    floor = min(p[2] for s, sh in frame for p in s["positions"] if sh.get("floor", True))
     pelvis = heads[bones["pelvis"]["from"][0]]
-    k = ours.data.bones["pelvis"].head_local.z / (pelvis.z - floor)
+    k = 1.0 / METRE if METRE else ours.data.bones["pelvis"].head_local.z / (pelvis.z - floor)
 
     def to_ours(p):
         return Vector((-p[0] * k, -p[1] * k, (p[2] - floor) * k))
 
-    # each of our bones: where its FO4 bone is, how it turns and stretches
+    # our skeleton made the body's size, part by part (doc/MODELS.md); written out for the body's characters
+    if TORSO is not None:
+        fo4 = {b: to_ours(heads[first]) for b, m in bones.items()
+               for first in [next((n for n in m["from"] if n in heads), None)] if first}
+        t = size_skeleton(ours, bones, TORSO, fo4)
+        if spec.get("skeleton"):
+            save_skeleton(ours, spec["skeleton"])
+            print("%s: skeleton %s, torso x%.3f" % (mid, spec["skeleton"], t))
+
+    # each of our bones: where its FO4 bone is, how it turns and scales
     moves = {}
     for b in ours.data.bones:
         m = bones.get(b.name)
@@ -125,9 +240,20 @@ def build(mid, spec, bones, ours, src):
             stretch = d1.length / max(d0.length, 1e-6)
             axis = d1.normalized()
         moves[b.name] = (h0, h1, rot, stretch, axis)
+    # a bone placed by others (`at`: the pelvis by the hip joints, where the legs meet the torso) moves as
+    # their middle does
+    for b, m in bones.items():
+        if m.get("at") and b in moves and all(a in moves for a in m["at"]):
+            h0 = sum((moves[a][0] for a in m["at"]), Vector()) / len(m["at"])
+            h1 = sum((moves[a][1] for a in m["at"]), Vector()) / len(m["at"])
+            moves[b] = (h0, h1) + moves[b][2:]
+    # bones that move as another (`with`: the torso, one part) take its move
+    for b, m in bones.items():
+        if m.get("with") and b in moves and m["with"] in moves:
+            moves[b] = moves[m["with"]]
     # bones with no aim turn as their nearest posed parent
     for b in ours.data.bones:
-        if b.name in moves and moves[b.name][2] == Matrix.Identity(3) and b.parent:
+        if b.name in moves and moves[b.name][2] == Matrix.Identity(3) and b.parent and not bones.get(b.name, {}).get("with"):
             p = b.parent
             while p and (p.name not in moves or moves[p.name][2] == Matrix.Identity(3)):
                 p = p.parent
@@ -137,10 +263,8 @@ def build(mid, spec, bones, ours, src):
 
     def move(bone, p):
         h0, h1, rot, stretch, axis = moves[bone]
-        v = rot @ (p - h0)
-        if axis is not None:
-            v = v + axis * (v.dot(axis) * (stretch - 1))
-        return h1 + v
+        # each part is scaled whole to its bone's length, so it keeps its shape
+        return h1 + rot @ (p - h0) * stretch
 
     owner = {n: ours_name for ours_name, m in bones.items() for n in m["from"]}
     objs = []
@@ -185,13 +309,44 @@ def build(mid, spec, bones, ours, src):
                 obj.vertex_groups[o].add([i], wt, "REPLACE")
         obj.parent = ours
         obj.modifiers.new("Armature", "ARMATURE").object = ours
-        obj.data.materials.append(material(s["name"], src.path(sh["texture"]), sh.get("tint")) if sh.get("texture") else None)
+        obj.data.materials.append(material(s["name"], src.path(sh["texture"]), sh.get("tint"), sh.get("alpha", False)) if sh.get("texture") else None)
         objs.append(obj)
     return objs
 
 
-def material(name, path, tint=None):
-    """A material showing the texture; `tint` multiplies its colour (FO4 tints skin in the game)."""
+def fit_over(objs, body_glb, gap):
+    """Push the vertices of a garment that lie inside a body (made for another body's shape) out to just over
+    its surface, at rest: the game's own garments on a bigger body."""
+    from mathutils.bvhtree import BVHTree
+    import bmesh
+
+    before = set(bpy.data.objects)
+    bpy.ops.import_scene.gltf(filepath=body_glb)
+    new = [o for o in bpy.data.objects if o not in before]
+    bm = bmesh.new()
+    for o in new:
+        if o.type == "MESH":
+            tmp = o.data.copy()
+            tmp.transform(o.matrix_world)
+            bm.from_mesh(tmp)
+            bpy.data.meshes.remove(tmp)
+    tree = BVHTree.FromBMesh(bm)
+    bm.free()
+    for o in new:
+        bpy.data.objects.remove(o, do_unlink=True)
+    moved = 0
+    for g in objs:
+        for v in g.data.vertices:
+            loc, normal, _, _ = tree.find_nearest(v.co, 0.1)
+            if loc is not None and (v.co - loc).dot(normal) < gap:
+                v.co = loc + normal * gap
+                moved += 1
+    return moved
+
+
+def material(name, path, tint=None, alpha=False):
+    """A material showing the texture; `tint` multiplies its colour (FO4 tints skin and hair in the game);
+    `alpha`: the texture's alpha cuts the surface out (hair)."""
     import numpy as np
 
     mat = bpy.data.materials.new(name)
@@ -205,7 +360,8 @@ def material(name, path, tint=None):
         img.pixels.foreach_get(px)
         px = px.reshape(-1, 4)
         px[:, :3] = np.clip(px[:, :3] * np.array(tint, dtype=np.float32), 0, 1)
-        px[:, 3] = 1.0
+        if not alpha:
+            px[:, 3] = 1.0
         img.pixels.foreach_set(px.ravel())
     img.file_format = "PNG"
     img.pack()
@@ -213,6 +369,9 @@ def material(name, path, tint=None):
     tex.image = img
     mat.node_tree.links.new(tex.outputs["Color"], bsdf.inputs["Base Color"])
     bsdf.inputs["Roughness"].default_value = 0.6
+    if alpha:
+        mat.node_tree.links.new(tex.outputs["Alpha"], bsdf.inputs["Alpha"])
+        mat.blend_method = "CLIP"
     return mat
 
 
@@ -222,6 +381,10 @@ def main():
     with open(cfg_path, encoding="utf-8") as f:
         cfg = json.load(f)
     bones = full_map(cfg["bones"])
+    global METRE, TORSO, SKELETONS
+    METRE = cfg.get("metre")
+    TORSO = cfg.get("torso")
+    SKELETONS = os.path.dirname(os.path.abspath(skeleton))
     os.makedirs(out_dir, exist_ok=True)
     src = Sources(mods, cfg.get("game", []), os.path.join(out_dir, "cache"))
     for mid in argv[4:] or [k for k in cfg["models"] if k != "note"]:
@@ -232,7 +395,10 @@ def main():
             continue
         bpy.ops.wm.open_mainfile(filepath=skeleton)
         ours = next(o for o in bpy.data.objects if o.type == "ARMATURE")
-        objs = build(mid, spec, bones, ours, src)
+        objs = build(mid, spec, bones, ours, src, cfg["models"])
+        if spec.get("fit_over"):
+            body = os.path.join(out_dir, spec["fit_over"] + ".glb")
+            print("%s: %d vertices moved out over %s" % (mid, fit_over(objs, body, spec.get("gap", 0.004)), spec["fit_over"]))
         base = os.path.join(out_dir, mid)
         bpy.ops.export_scene.gltf(filepath=base + ".glb", export_format="GLB", export_animations=False,
                                   export_skins=True)

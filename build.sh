@@ -68,7 +68,18 @@ if [[ -n "$MODELS" ]]; then
 		[[ ${#IDS[@]} -eq 0 || " ${IDS[*]} " == *" $(basename "$glb" .glb) "* ]] || continue
 		printf '%s: ' "$(basename "$glb" .glb)"
 		rig=jodo_humanoid; [[ "$(basename "$glb")" == fp_* ]] && rig=jodo_fp_arms
+		# a mod body's characters are on our skeleton made its size (code/import_fo4.py)
+		own="$(python3 -I -c 'import json,sys; c=json.load(open(sys.argv[1])); i=sys.argv[2]
+print(next((s[i].get("skeleton","") for s in (c.get("characters",{}),c.get("garments",{}),c.get("bodies",{})) if i in s),""))' \
+			"$ROOT/code/models/catalog.json" "$(basename "$glb" .glb)")"
+		[[ -n "$own" && "$own" != jodo_* && -e "$OUT/$own.glb" ]] && rig="$own"
 		python3 -I "$ROOT/code/compare_gltf.py" "$glb" "$OUT/$rig.glb" | tail -1
+	done
+	# a mod body's skeleton: our bones, each pointing and turning as ours, only longer or shorter
+	for glb in "$OUT"/fo4_*.glb; do
+		[[ -e "$glb" ]] || continue
+		printf '%s in jodo_humanoid: ' "$(basename "$glb" .glb)"
+		python3 -I "$ROOT/code/compare_gltf.py" --sized "$glb" "$OUT/jodo_humanoid.glb" | tail -1
 	done
 	python3 -I "$ROOT/code/manifest.py" "$ROOT/code/models/catalog.json" "$OUT/models"
 fi

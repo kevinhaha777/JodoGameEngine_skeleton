@@ -77,22 +77,35 @@ garments and its weapons with the same clip.
 
 ## Fallout 4 models (CBBE)
 
-`code/import_fo4.py` brings Fallout 4 models the user has onto our skeleton, as `fo4/<id>.glb` in the models folder,
-which the catalog then uses as parts (`cbbe_curvy`, worn as the body `f_cbbe`). Nothing of them is kept in this
-repo: `code/models/fo4.json` names the files, under JODO_MODS (the CBBE mod as unpacked in
-`fallout4/staging/cbbe`) or in the game's archives (`ba2:Fallout4 - Meshes.ba2:meshes/...`, the game's `Data` folder
-from `game` or JODO_FO4). `./build.sh --models` runs it first and skips what is not there.
+`code/import_fo4.py` brings Fallout 4 models the user has onto our skeleton made their size, as `fo4/<id>.glb` in
+the models folder, which the catalog then uses as parts. Nothing of them is kept in this repo: `code/models/fo4.json`
+names the files, as paths under JODO_MODS or as `game:PATH`, found as the game finds it in its `Data` folder (the
+first of `game` that exists, or JODO_FO4): a loose file first (what BodySlide built), then the mods' archives, then
+the game's (`Fallout4 - *.ba2`). So it is what the user's game shows. `./build.sh --models` runs it first and skips
+what is not there. These files are the mods' and the game's: for the user's own use, never shipped.
 
 - `code/nif.py` (plain Python) reads FO4 .nif shapes: vertices, UVs, triangles, bone weights, each bone's
   skin transform. `code/ba2.py` (plain Python) reads GNRL and DX10 .ba2 archives.
-- fo4.json `bones` maps each of our bones to the FO4 bones whose weights it takes (twist, fat, breast and finger
-  bones included) and the FO4 bone it points at. The FO4 bind pose (A-pose, facing +Y, game units) is turned to
-  ours: scaled to our pelvis height, each bone moved to our joint, turned to point as ours and stretched to our
-  length. So the result is `same` and plays UAL's clips.
-- `cbbe_curvy`: CBBE's Curvy body, the game's female hands, head (front and rear) and eyes, the textures tinted
-  (`tint`) as the game tints skin. Other bodies or outfits are more `models` entries.
-- Not yet: BodySlide sliders, the head's face morphs, mouth and teeth; a dark line at the wrists, where the
-  hands' texture meets the body's.
+- The mod's size (`metre`: 70 FO4 units a metre). Our skeleton is made the body's size part by part and written
+  beside ours (`build_linux/fo4_cbbe.{blend,glb}`, the body's `skeleton`): each bone still points and turns as ours,
+  so the same clips play on it, but is as long as the body's. The torso (`torso`: spine to neck and the clavicles,
+  which FO4 splits otherwise) is one part, scaled whole to the body's pelvis-to-neck height; every other bone FO4
+  has (arms, legs, hands, fingers, neck, head) is as long as FO4's. `./build.sh` checks it with
+  `compare_gltf.py --sized` against ours: the same bones, each pointing and turning the same, lengths aside.
+- `bones` maps each of our bones to the FO4 bones whose weights it takes (twist, fat, breast, finger and the KS
+  hairs' cloth bones included) and the FO4 bone it points at (`aim`). The FO4 bind pose (A-pose, facing +Y) is
+  turned to ours: each limb part is moved to its joint and turned to point as ours; the torso moves whole, not
+  turned (`with`: pelvis), so the breasts and back keep their shape, placed by the hip joints (`at`: our pelvis bone
+  is further back than FO4's). A body's characters (catalog `skeleton`: `fo4_cbbe`) are `same` against its skeleton.
+- Clips keep the body's lengths: the engine turns each joint as the clip does and keeps the model's distance from
+  its parent; what moves (the hips) moves as much more as the hips are higher, and a walk goes as much further.
+- `cbbe_curvy` (body `f_cbbe`): the body BodySlide built, the game's female hands, HiPolyFaces' head (front and
+  rear) and the eyes, textures tinted (`tint`) as the game tints skin. `fo4_underwear_f` (`f_cbbe_underwear`, slot
+  `under`): the game's underwear, its own shape only (`only`), placed as the body (`on`) and pushed out over it
+  where it would sink in (`fit_over`). `fo4_hair_traveler` (`h_ks_traveler`, slot `hair`): KS Hairdos' Traveler,
+  its alpha cutting the strands (`alpha`), tinted. More are more `models` entries.
+- Not yet: BodySlide sliders and LooksMenu morphs, the head's face morphs, mouth and teeth; a dark line at the
+  wrists, where the hands' texture meets the body's.
 
 ## First-person arms
 
