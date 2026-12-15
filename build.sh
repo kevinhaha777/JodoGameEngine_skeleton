@@ -17,7 +17,7 @@ OUT="$ROOT/build_linux"
 SKEL="$ROOT/code/skeleton/jodo_humanoid.json"
 MODELS_DIR="${JODO_MODELS:-$ROOT/tmp}"
 mkdir -p "$OUT"
-bl() { "$BLENDER" --background --factory-startup --python-exit-code 1 --python "$@" 2>&1 | grep -E '^(built|dumped|several|checked|animations|assembled|skipped|index|[a-z_0-9]+: [0-9]+ body|Error|Traceback|  )'; return "${PIPESTATUS[0]}"; }
+bl() { "$BLENDER" --background --factory-startup --python-exit-code 1 --python "$@" 2>&1 | grep -E '^(built|dumped|several|checked|animations|assembled|imported|skipped|index|[a-z_0-9]+: [0-9]+ body|Error|Traceback|  )'; return "${PIPESTATUS[0]}"; }
 
 MODELS="" REFS=() IDS=()
 for arg in "$@"; do
@@ -49,6 +49,9 @@ done
 if [[ -n "$MODELS" ]]; then
 	echo ">> models from $MODELS_DIR"
 	mkdir -p "$OUT/models"
+	# Fallout 4 models from the user's own mods and game (code/models/fo4.json); skipped when they are not there
+	bl "$ROOT/code/import_fo4.py" -- "$OUT/jodo_humanoid.blend" "$ROOT/code/models/fo4.json" \
+		"${JODO_MODS:-$(cd "$ROOT/.." && pwd)}" "$MODELS_DIR/fo4"
 	bl "$ROOT/code/assemble.py" -- "$OUT/jodo_humanoid.blend" "$ROOT/code/models/catalog.json" \
 		"$ROOT/code/models/sockets.json" "$MODELS_DIR" "$OUT/models" ${IDS[@]+"${IDS[@]}"}
 	FINGERS="$(python3 -I -c 'import json,sys; print(json.load(open(sys.argv[1]))["fingers"]["file"])' "$ROOT/code/anims/fp_clips.json")"

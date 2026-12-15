@@ -75,6 +75,25 @@ character editor, `--edit`):
 (weapon, socket, stance), characters that were built, and `bases` (each body's first part, for `fits`). All are on our skeleton (`same`), so an engine draws a body, its
 garments and its weapons with the same clip.
 
+## Fallout 4 models (CBBE)
+
+`code/import_fo4.py` brings Fallout 4 models the user has onto our skeleton, as `fo4/<id>.glb` in the models folder,
+which the catalog then uses as parts (`cbbe_curvy`, worn as the body `f_cbbe`). Nothing of them is kept in this
+repo: `code/models/fo4.json` names the files, under JODO_MODS (the CBBE mod as unpacked in
+`fallout4/staging/cbbe`) or in the game's archives (`ba2:Fallout4 - Meshes.ba2:meshes/...`, the game's `Data` folder
+from `game` or JODO_FO4). `./build.sh --models` runs it first and skips what is not there.
+
+- `code/nif.py` (plain Python) reads FO4 .nif shapes: vertices, UVs, triangles, bone weights, each bone's
+  skin transform. `code/ba2.py` (plain Python) reads GNRL and DX10 .ba2 archives.
+- fo4.json `bones` maps each of our bones to the FO4 bones whose weights it takes (twist, fat, breast and finger
+  bones included) and the FO4 bone it points at. The FO4 bind pose (A-pose, facing +Y, game units) is turned to
+  ours: scaled to our pelvis height, each bone moved to our joint, turned to point as ours and stretched to our
+  length. So the result is `same` and plays UAL's clips.
+- `cbbe_curvy`: CBBE's Curvy body, the game's female hands, head (front and rear) and eyes, the textures tinted
+  (`tint`) as the game tints skin. Other bodies or outfits are more `models` entries.
+- Not yet: BodySlide sliders, the head's face morphs, mouth and teeth; a dark line at the wrists, where the
+  hands' texture meets the body's.
+
 ## First-person arms
 
 `fp_arms` in the catalog: arms for a first-person view, each built alone on `code/skeleton/jodo_fp_arms.json` (the

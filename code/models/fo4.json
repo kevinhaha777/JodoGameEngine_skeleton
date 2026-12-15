@@ -1,0 +1,259 @@
+{
+ "note": "Fallout 4 models brought onto our skeleton by code/import_fo4.py, from mods the user has (none is kept here): `models` are built into the models folder as fo4/<id>.glb, from shapes in .nif files (paths under JODO_MODS, default the folder this repo is in, or `ba2:ARCHIVE:PATH` in the game's archives: the first of `game` that exists, or JODO_FO4), each with its diffuse texture (.dds). `bones`: for each of our bones, the FO4 bones whose weights go to it (the first is where it is); `aim`: the FO4 bone it points at (its child), for turning the FO4 pose (A-pose, facing +Y, game units) to ours (T-pose, facing -Y, metres); a bone with no aim turns as its parent. The whole is scaled so the pelvis is at our pelvis's height. A shape's `tint` multiplies its texture's colour (the game tints skin); `floor`: false for shapes that do not reach the floor.",
+ "bones": {
+  "pelvis": {
+   "from": [
+    "Pelvis_skin",
+    "Pelvis_Rear_skin",
+    "LButtFat_skin",
+    "RButtFat_skin"
+   ]
+  },
+  "spine_01": {
+   "from": [
+    "SPINE1",
+    "Spine1_skin",
+    "Spine1_Rear_skin",
+    "Belly_skin"
+   ],
+   "aim": "SPINE2"
+  },
+  "spine_02": {
+   "from": [
+    "SPINE2",
+    "Spine2_skin",
+    "Spine2_Rear_skin",
+    "UpperBelly_skin"
+   ],
+   "aim": "Chest"
+  },
+  "spine_03": {
+   "from": [
+    "Chest",
+    "Chest_skin",
+    "Chest_Rear_Skin",
+    "Chest_Upper_skin",
+    "L_RibHelper",
+    "R_RibHelper",
+    "LBreast_skin",
+    "RBreast_skin"
+   ],
+   "aim": "Neck_skin"
+  },
+  "neck_01": {
+   "from": [
+    "Neck",
+    "Neck_skin",
+    "Neck_Low_skin",
+    "Neck1_skin"
+   ],
+   "aim": "HEAD"
+  },
+  "Head": {
+   "from": [
+    "HEAD",
+    "Head_skin"
+   ]
+  },
+  "clavicle_l": {
+   "from": [
+    "LArm_Collarbone_skin",
+    "LArm_Collarbone",
+    "LArm_ShoulderFat_skin"
+   ],
+   "aim": "LArm_UpperArm_skin"
+  },
+  "upperarm_l": {
+   "from": [
+    "LArm_UpperArm_skin",
+    "LArm_UpperArm",
+    "LArm_UpperFat_skin",
+    "LArm_UpperTwist1_skin",
+    "LArm_UpperTwist2_skin"
+   ],
+   "aim": "LArm_ForeArm1"
+  },
+  "lowerarm_l": {
+   "from": [
+    "LArm_ForeArm1",
+    "LArm_ForeArm1_skin",
+    "LArm_ForeArm2_skin",
+    "LArm_ForeArm3_skin"
+   ],
+   "aim": "LArm_Hand"
+  },
+  "hand_l": {
+   "from": [
+    "LArm_Hand"
+   ],
+   "aim": "LArm_Finger31"
+  },
+  "thigh_l": {
+   "from": [
+    "LLeg_Thigh_skin",
+    "LLeg_Thigh",
+    "LLeg_Thigh_Fat_skin",
+    "LLeg_Thigh_Low_skin"
+   ],
+   "aim": "LLeg_Calf_skin"
+  },
+  "calf_l": {
+   "from": [
+    "LLeg_Calf_skin",
+    "LLeg_Calf",
+    "LLeg_Calf_Low_skin"
+   ],
+   "aim": "LLeg_Foot"
+  },
+  "foot_l": {
+   "from": [
+    "LLeg_Foot"
+   ],
+   "aim": "LLeg_Toe1"
+  },
+  "ball_l": {
+   "from": [
+    "LLeg_Toe1"
+   ]
+  },
+  "thumb_01_l": {
+   "from": [
+    "LArm_Finger11"
+   ],
+   "aim": "LArm_Finger12"
+  },
+  "thumb_02_l": {
+   "from": [
+    "LArm_Finger12"
+   ],
+   "aim": "LArm_Finger13"
+  },
+  "thumb_03_l": {
+   "from": [
+    "LArm_Finger13"
+   ]
+  },
+  "index_01_l": {
+   "from": [
+    "LArm_Finger21"
+   ],
+   "aim": "LArm_Finger22"
+  },
+  "index_02_l": {
+   "from": [
+    "LArm_Finger22"
+   ],
+   "aim": "LArm_Finger23"
+  },
+  "index_03_l": {
+   "from": [
+    "LArm_Finger23"
+   ]
+  },
+  "middle_01_l": {
+   "from": [
+    "LArm_Finger31"
+   ],
+   "aim": "LArm_Finger32"
+  },
+  "middle_02_l": {
+   "from": [
+    "LArm_Finger32"
+   ],
+   "aim": "LArm_Finger33"
+  },
+  "middle_03_l": {
+   "from": [
+    "LArm_Finger33"
+   ]
+  },
+  "ring_01_l": {
+   "from": [
+    "LArm_Finger41"
+   ],
+   "aim": "LArm_Finger42"
+  },
+  "ring_02_l": {
+   "from": [
+    "LArm_Finger42"
+   ],
+   "aim": "LArm_Finger43"
+  },
+  "ring_03_l": {
+   "from": [
+    "LArm_Finger43"
+   ]
+  },
+  "pinky_01_l": {
+   "from": [
+    "LArm_Finger51"
+   ],
+   "aim": "LArm_Finger52"
+  },
+  "pinky_02_l": {
+   "from": [
+    "LArm_Finger52"
+   ],
+   "aim": "LArm_Finger53"
+  },
+  "pinky_03_l": {
+   "from": [
+    "LArm_Finger53"
+   ]
+  }
+ },
+ "models": {
+  "cbbe_curvy": {
+   "shapes": [
+    {
+     "file": "fallout4/staging/cbbe/01 Curvy/meshes/actors/character/characterassets/FemaleBody.nif",
+     "texture": "fallout4/staging/cbbe/00 Required/textures/actors/character/basehumanfemale/FemaleBody_d.dds",
+     "tint": [
+      1.9,
+      1.75,
+      1.65
+     ]
+    },
+    {
+     "file": "ba2:Fallout4 - Meshes.ba2:meshes/actors/character/characterassets/femalehands.nif",
+     "texture": "fallout4/staging/cbbe/00 Required/textures/actors/character/basehumanfemale/basefemalehands_d.dds",
+     "tint": [
+      1.9,
+      1.75,
+      1.65
+     ]
+    },
+    {
+     "file": "ba2:Fallout4 - Meshes.ba2:meshes/actors/character/characterassets/basefemalehead.nif",
+     "texture": "ba2:Fallout4 - Textures1.ba2:textures/actors/character/basehumanfemale/basefemalehead_d.dds",
+     "tint": [
+      1.9,
+      1.75,
+      1.65
+     ],
+     "floor": false
+    },
+    {
+     "file": "ba2:Fallout4 - Meshes.ba2:meshes/actors/character/characterassets/faceparts/femaleheadrear.nif",
+     "texture": "ba2:Fallout4 - Textures1.ba2:textures/actors/character/basehumanfemale/basefemalehead_d.dds",
+     "tint": [
+      1.9,
+      1.75,
+      1.65
+     ],
+     "floor": false
+    },
+    {
+     "file": "ba2:Fallout4 - Meshes.ba2:meshes/actors/character/characterassets/faceparts/femaleeyes.nif",
+     "texture": "ba2:Fallout4 - Textures1.ba2:textures/actors/character/eyes/eyehazel.dds",
+     "floor": false
+    }
+   ]
+  }
+ },
+ "game": [
+  "/data/SteamLibrary/steamapps/common/Fallout 4/Data",
+  "~/.steam/steam/steamapps/common/Fallout 4/Data",
+  "~/.local/share/Steam/steamapps/common/Fallout 4/Data"
+ ]
+}
