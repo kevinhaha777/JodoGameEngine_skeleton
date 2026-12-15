@@ -5,6 +5,8 @@
 # (its code/assets/render/models.json `rig` and look.json `bodies`).
 #   ./run_demo_skeleton.sh                              the window (WASD, mouse look; click to capture, Esc lets go)
 #   ./run_demo_skeleton.sh --at-tick 240 --shot f.bmp   run 4 seconds, save the last frame, quit
+#   ./run_demo_skeleton.sh --edit                       the character editor: swap body, garments, weapons, clip
+#                                                       (up/down row, left/right change, A/D turn, W/S zoom)
 #   JODO_ENGINE=DIR    the engine's repo (default ../JodoGameEngine)
 #   JODO_MODS=DIR      where the engine finds this repo's folder (default: the folder both repos are in)
 set -euo pipefail

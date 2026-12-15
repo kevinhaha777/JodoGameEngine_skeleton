@@ -15,7 +15,7 @@ OUT="$ROOT/build_linux"
 SKEL="$ROOT/code/skeleton/jodo_humanoid.json"
 MODELS_DIR="${JODO_MODELS:-$ROOT/tmp}"
 mkdir -p "$OUT"
-bl() { "$BLENDER" --background --factory-startup --python-exit-code 1 --python "$@" 2>&1 | grep -E '^(built|dumped|several|checked|animations|assembled|skipped|[a-z_0-9]+: [0-9]+ body|Error|Traceback|  )'; return "${PIPESTATUS[0]}"; }
+bl() { "$BLENDER" --background --factory-startup --python-exit-code 1 --python "$@" 2>&1 | grep -E '^(built|dumped|several|checked|animations|assembled|skipped|index|[a-z_0-9]+: [0-9]+ body|Error|Traceback|  )'; return "${PIPESTATUS[0]}"; }
 
 MODELS="" REFS=() IDS=()
 for arg in "$@"; do
@@ -48,4 +48,5 @@ if [[ -n "$MODELS" ]]; then
 		printf '%s: ' "$(basename "$glb" .glb)"
 		python3 -I "$ROOT/code/compare_gltf.py" "$glb" "$OUT/jodo_humanoid.glb" | tail -1
 	done
+	python3 -I "$ROOT/code/manifest.py" "$ROOT/code/models/catalog.json" "$OUT/models"
 fi

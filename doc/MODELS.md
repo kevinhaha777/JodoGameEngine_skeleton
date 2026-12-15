@@ -16,6 +16,8 @@ CC0 packs for now; low-poly weapons and props, better models only where they mat
   In `grip_r` and `grip_l` the third axis, forward x up, runs along the fingers in both hands, so a gun's barrel
   does too: `up` is the back of the right hand but the palm of the left (swords are symmetric, unaffected).
   `back` and `hip_l` are `carry` sockets: a weapon with `carry` axes hangs by those there.
+- `code/manifest.py`: plain Python; what is built (characters, garments, bodies, held weapons) and the
+  `index.json` an engine swaps parts from (Parts to swap, below).
 - `code/models/catalog.json`:
   - `parts`: skinned meshes (a body, an outfit) with our bone names, any rest pose.
   - `weapons`: rigid meshes, each with its `scale`, its `grip` (the point the hand closes on) and its own
@@ -46,6 +48,22 @@ CC0 packs for now; low-poly weapons and props, better models only where they mat
 6. Every socket is exported as an empty, `socket_<name>`, under its bone: an engine can put any weapon there.
 7. Exports `<ID>.glb` (skin, shape keys, no animation: the engine takes UAL's) and `<ID>.blend`.
 
+## Parts to swap
+
+Besides the characters, `./build.sh --models` builds every part alone, for an engine to put together (JodoGameEngine's
+character editor, `--edit`):
+- `bodies` in the catalog: the characters with nothing in their hands (`b_ranger_m`, `b_peasant_f`, …), and the
+  garments' `f_body`.
+- `garments`: each with its `slot` (`top`, `legs`, `armor`, `head`) and the body limbs it `covers` whole (the
+  engine does not draw the body there; a hood covers none, its face shows).
+- `held`: every weapon in each socket of its `sockets` (default: a shield in `shield_l`, the rest in `grip_r`), as
+  `w_<weapon>_<socket>.glb`: the weapon placed at rest as in a character, then made a skinned mesh with every vertex
+  on the socket's bone, so it is a model of its own that moves with that bone.
+
+`code/manifest.py` then writes `build_linux/models/index.json`: the bodies, garments (slot, covers), held weapons
+(weapon, socket) and characters that were built. All are on our skeleton (`same`), so an engine draws a body, its
+garments and its weapons with the same clip.
+
 ## A weapon in an engine
 
 Put the weapon's grip on the socket: weapon node = `socket_<name>` x inverse(grip frame) x scale, where the grip
@@ -75,4 +93,5 @@ arms); `grip_l` with a pistol in Idle_Loop (mirrors the right); `shield_l` in Id
 
 - Kenney's blasters: their axes and grips are not measured yet.
 - Two-handed holds (the left hand on a two-handed weapon) are left to the animation.
-- JodoGameEngine still draws Fallout 4 mods (its doc/MODELS.md); reading these .glb files there is next.
+- Garments fit only the Superhero female body (`f_body`, `b_peasant_f`); on other bodies they clip.
+- `b_peasant_f` shows a little skin at the hip in a jog.

@@ -16,6 +16,9 @@ import sys
 import bpy
 from mathutils import Matrix, Vector
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from manifest import entries, held_ids  # noqa: E402
+
 
 def frame(origin, forward, up):
     """A matrix whose Z is forward, X is up (made square to forward), at origin."""
@@ -213,6 +216,38 @@ def add_socket(name, s, ours):
     e.matrix_world = frame(s["at"], s["forward"], s["up"])
 
 
+def skin_to_bone(obj, ours, bone):
+    """A rigid mesh made a skinned one, every vertex all on one bone: an engine that draws only skinned
+    meshes takes it as a model of its own, and it moves as that bone does."""
+    mw = obj.matrix_world.copy()
+    obj.parent = None
+    obj.data.transform(mw)
+    obj.matrix_world = Matrix.Identity(4)
+    obj.parent = ours
+    obj.parent_type = "OBJECT"
+    obj.matrix_parent_inverse = ours.matrix_world.inverted()
+    g = obj.vertex_groups.new(name=bone)
+    g.add(range(len(obj.data.vertices)), 1.0, "REPLACE")
+    obj.modifiers.new("Armature", "ARMATURE").object = ours
+
+
+def export(base):
+    bpy.ops.wm.save_as_mainfile(filepath=base + ".blend")
+    bpy.ops.export_scene.gltf(filepath=base + ".glb", export_format="GLB", export_animations=False,
+                              export_morph=True, export_skins=True)
+
+
+def assemble_held(hid, wid, socket_name, cat, sockets, skeleton, models, out_dir):
+    """A weapon alone in one socket, on our skeleton: w_<weapon>_<socket>."""
+    bpy.ops.wm.open_mainfile(filepath=skeleton)
+    ours = next(o for o in bpy.data.objects if o.type == "ARMATURE")
+    s = sockets[socket_name]
+    obj = add_weapon(wid, cat["weapons"][wid], socket_name, s, ours, models)
+    skin_to_bone(obj, ours, s["bone"])
+    export(os.path.join(out_dir, hid))
+    print("assembled %s: %s in %s, on %s" % (hid, wid, socket_name, s["bone"]))
+
+
 def assemble(cid, ch, cat, sockets, skeleton, models, out_dir):
     bpy.ops.wm.open_mainfile(filepath=skeleton)
     ours = next(o for o in bpy.data.objects if o.type == "ARMATURE")
@@ -237,9 +272,7 @@ def assemble(cid, ch, cat, sockets, skeleton, models, out_dir):
             raise SystemExit("%s: no socket %s" % (cid, socket_name))
         held.append(add_weapon(wid, cat["weapons"][wid], socket_name, sockets[socket_name], ours, models).name)
     base = os.path.join(out_dir, cid)
-    bpy.ops.wm.save_as_mainfile(filepath=base + ".blend")
-    bpy.ops.export_scene.gltf(filepath=base + ".glb", export_format="GLB", export_animations=False,
-                              export_morph=True, export_skins=True)
+    export(base)
     nverts = sum(len(o.data.vertices) for o in bpy.data.objects if o.type == "MESH" and o.parent_type == "OBJECT")
     print("assembled %s: %d parts (%d vertices), holds %s -> %s.{glb,blend}"
           % (cid, len(ch["parts"]), nverts, ", ".join(held) or "nothing", base))
@@ -253,11 +286,18 @@ def main():
     with open(sock_path, encoding="utf-8") as f:
         sockets = json.load(f)["sockets"]
     os.makedirs(out_dir, exist_ok=True)
-    # garments: built like characters, each alone, for an engine to layer over a body
-    entries = {**cat["characters"], **{k: v for k, v in cat.get("garments", {}).items() if k != "note"}}
-    ids = argv[5:] or list(entries)
+    built = entries(cat)
+    held = held_ids(cat)
+    ids = argv[5:] or list(built) + list(held)
     for cid in ids:
-        ch = entries[cid]
+        if cid in held:
+            wid, sk = held[cid]
+            if not os.path.exists(os.path.join(models, cat["weapons"][wid]["file"])):
+                print("skipped %s: not in %s: %s" % (cid, models, cat["weapons"][wid]["file"]))
+                continue
+            assemble_held(cid, wid, sk, cat, sockets, skeleton, models, out_dir)
+            continue
+        ch = built[cid]
         files = [cat["parts"][p]["file"] for p in ch["parts"]] + [cat["weapons"][w]["file"] for w in ch.get("hold", {}).values()]
         lost = [f for f in files if not os.path.exists(os.path.join(models, f))]
         if lost:
@@ -266,4 +306,5 @@ def main():
         assemble(cid, ch, cat, sockets, skeleton, models, out_dir)
 
 
-main()
+if __name__ == "__main__":
+    main()

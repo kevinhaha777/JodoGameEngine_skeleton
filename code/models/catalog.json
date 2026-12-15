@@ -26,20 +26,29 @@
     "axe":           {"file": "weapons/medieval/Medieval Weapons Pack by @Quaternius/FBX/Axe.fbx",          "scale": 0.2, "grip": [0, 0, -1.0], "forward": [0, 0, 1], "up": [1, 0, 0]},
     "dagger":        {"file": "weapons/medieval/Medieval Weapons Pack by @Quaternius/FBX/Dagger.fbx",       "scale": 0.2, "grip": [0, 0, -0.3], "forward": [0, 0, 1], "up": [1, 0, 0]},
     "shield_round":  {"file": "weapons/medieval/Medieval Weapons Pack by @Quaternius/FBX/Shield_Round.fbx", "scale": 0.25, "grip": [0, 0, 0],  "forward": [0, -1, 0], "up": [0, 0, 1]},
-    "pistol":       {"file": "guns/quaternius/Ultimate Gun Pack - July 2019/FBX/Pistol_1.fbx", "scale": 0.12, "grip": [-0.05, 0, 0], "forward": [0, 0, 1], "up": [0, -1, 0], "carry": {"forward": [1, 0, 0], "up": [0, 0, 1]}},
-    "revolver":     {"file": "guns/quaternius/Ultimate Gun Pack - July 2019/FBX/Revolver_1.fbx", "scale": 0.14, "grip": [0, 0, 0], "forward": [0, 0, 1], "up": [0, -1, 0], "carry": {"forward": [1, 0, 0], "up": [0, 0, 1]}},
-    "smg":          {"file": "guns/quaternius/Ultimate Gun Pack - July 2019/FBX/SubmachineGun_1.fbx", "scale": 0.2, "grip": [0, 0, 0], "forward": [0, 0, 1], "up": [0, -1, 0], "carry": {"forward": [1, 0, 0], "up": [0, 0, 1]}},
-    "rifle":        {"file": "guns/quaternius/Ultimate Gun Pack - July 2019/FBX/AssaultRifle_1.fbx", "scale": 0.3, "grip": [0.05, 0, -0.05], "forward": [0, 0, 1], "up": [0, -1, 0], "carry": {"forward": [1, 0, 0], "up": [0, 0, 1]}},
-    "shotgun":      {"file": "guns/quaternius/Ultimate Gun Pack - July 2019/FBX/Shotgun_1.fbx", "scale": 0.19, "grip": [0.04, 0, -0.16], "forward": [0, 0, 1], "up": [0, -1, 0], "carry": {"forward": [1, 0, 0], "up": [0, 0, 1]}},
-    "sniper":       {"file": "guns/quaternius/Ultimate Gun Pack - July 2019/FBX/SniperRifle_1.fbx", "scale": 0.165, "grip": [-0.17, 0, -0.29], "forward": [0, 0, 1], "up": [0, -1, 0], "carry": {"forward": [1, 0, 0], "up": [0, 0, 1]}}
+    "pistol":       {"file": "guns/quaternius/Ultimate Gun Pack - July 2019/FBX/Pistol_1.fbx", "scale": 0.12, "grip": [-0.05, 0, 0], "forward": [0, 0, 1], "up": [0, -1, 0], "carry": {"forward": [1, 0, 0], "up": [0, 0, 1]}, "sockets": ["grip_r", "grip_l", "hip_l"]},
+    "revolver":     {"file": "guns/quaternius/Ultimate Gun Pack - July 2019/FBX/Revolver_1.fbx", "scale": 0.14, "grip": [0, 0, 0], "forward": [0, 0, 1], "up": [0, -1, 0], "carry": {"forward": [1, 0, 0], "up": [0, 0, 1]}, "sockets": ["grip_r", "grip_l", "hip_l"]},
+    "smg":          {"file": "guns/quaternius/Ultimate Gun Pack - July 2019/FBX/SubmachineGun_1.fbx", "scale": 0.2, "grip": [0, 0, 0], "forward": [0, 0, 1], "up": [0, -1, 0], "carry": {"forward": [1, 0, 0], "up": [0, 0, 1]}, "sockets": ["grip_r", "grip_l", "back"]},
+    "rifle":        {"file": "guns/quaternius/Ultimate Gun Pack - July 2019/FBX/AssaultRifle_1.fbx", "scale": 0.3, "grip": [0.05, 0, -0.05], "forward": [0, 0, 1], "up": [0, -1, 0], "carry": {"forward": [1, 0, 0], "up": [0, 0, 1]}, "sockets": ["grip_r", "back"]},
+    "shotgun":      {"file": "guns/quaternius/Ultimate Gun Pack - July 2019/FBX/Shotgun_1.fbx", "scale": 0.19, "grip": [0.04, 0, -0.16], "forward": [0, 0, 1], "up": [0, -1, 0], "carry": {"forward": [1, 0, 0], "up": [0, 0, 1]}, "sockets": ["grip_r", "back"]},
+    "sniper":       {"file": "guns/quaternius/Ultimate Gun Pack - July 2019/FBX/SniperRifle_1.fbx", "scale": 0.165, "grip": [-0.17, 0, -0.29], "forward": [0, 0, 1], "up": [0, -1, 0], "carry": {"forward": [1, 0, 0], "up": [0, 0, 1]}, "sockets": ["grip_r", "back"]}
   },
   "garments": {
     "note": "Each built alone on our skeleton, for an engine to layer: a body, and what goes over it. The outfits' `Size` fits them to the Superhero body, as in the characters.",
-    "f_body":     {"parts": ["superhero_f"]},
-    "f_shirt":    {"parts": ["peasant_body_f", "peasant_arms_f"], "shapes": {"Size": 1}},
-    "f_trousers": {"parts": ["peasant_legs_f", "peasant_feet_f"], "shapes": {"Size": 1}},
-    "f_vest":     {"parts": ["ranger_body_f", "ranger_belts_f", "ranger_pauldrons_f"], "shapes": {"Size": 1}},
-    "f_hood":     {"parts": ["ranger_hood_f"]}
+    "f_body":     {"parts": ["superhero_f"], "slot": "body"},
+    "f_shirt":    {"parts": ["peasant_body_f", "peasant_arms_f"], "shapes": {"Size": 1}, "slot": "top", "covers": ["torso", "arm_l", "arm_r"]},
+    "f_trousers": {"parts": ["peasant_legs_f", "peasant_feet_f"], "shapes": {"Size": 1}, "slot": "legs", "covers": ["leg_l", "leg_r"]},
+    "f_vest":     {"parts": ["ranger_body_f", "ranger_belts_f", "ranger_pauldrons_f"], "shapes": {"Size": 1}, "slot": "armor", "covers": ["torso"]},
+    "f_hood":     {"parts": ["ranger_hood_f"], "slot": "head", "covers": []}
+  },
+  "bodies": {
+    "note": "Characters with nothing in their hands, for an engine to dress and arm (doc/MODELS.md, Parts to swap).",
+    "b_ranger_m":    {"parts": ["ranger_m"]},
+    "b_ranger_f":    {"parts": ["ranger_f"]},
+    "b_peasant_m":   {"parts": ["superhero_m", "peasant_m"], "hide_covered": true, "shapes": {"Size": 1}},
+    "b_peasant_f":   {"parts": ["superhero_f", "peasant_f"], "hide_covered": true, "shapes": {"Size": 1}},
+    "b_superhero_m": {"parts": ["superhero_m"]},
+    "b_mannequin":   {"parts": ["mannequin"]}
   },
   "characters": {
     "ranger_m":    {"parts": ["ranger_m"],    "hold": {"grip_r": "sword_bronze", "shield_l": "shield_wooden"}},
