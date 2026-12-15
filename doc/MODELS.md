@@ -16,6 +16,7 @@ CC0 packs for now; low-poly weapons and props, better models only where they mat
   In `grip_r` and `grip_l` the third axis, forward x up, runs along the fingers in both hands, so a gun's barrel
   does too: `up` is the back of the right hand but the palm of the left (swords are symmetric, unaffected).
   `back` and `hip_l` are `carry` sockets: a weapon with `carry` axes hangs by those there.
+- `code/anims/fp_clips.json` and `code/fp_anims.py`: first-person clips (First-person motions, below).
 - `code/manifest.py`: plain Python; what is built (characters, garments, bodies, held weapons) and the
   `index.json` an engine swaps parts from (Parts to swap, below).
 - `code/models/catalog.json`:
@@ -81,6 +82,29 @@ engine draws them from the `camera` bone. index.json lists them in `fp_arms`, wi
     PREVIEW_VIEW=fp blender --background --factory-startup --python code/preview.py -- \
         UAL1_Standard.glb out.png Pistol_Aim_Neutral build_linux/models/fp_superhero_m.glb build_linux/models/w_pistol_grip_r.glb
 
+## First-person motions
+
+`code/anims/fp_clips.json`, built by `code/fp_anims.py` (in `./build.sh --models`) into
+`build_linux/models/fp_anims.glb`: clips on the arms skeleton for melee weapons seen from the eyes.
+
+| Set | Clips | Weapons (`fp` in the catalog) |
+|---|---|---|
+| knife | `FP_Knife_Idle`, `FP_Knife_Slash` (upper right to lower left), `FP_Knife_Stab` | dagger |
+| sword | `FP_Sword_Idle`, `FP_Sword_Slash`, `FP_Sword_Chop` (overhead) | sword, sword_bronze |
+| hammer | `FP_Hammer_Idle`, `FP_Hammer_Smash` | hammer, hammer_double, axe, axe_bronze, pickaxe_bronze |
+
+A clip is keys in time. Each key says where the right hand's grip is in the camera's view (right, up, forward, in
+metres), which way the weapon points and which way the back of the hand faces; the script solves the arm to it
+(the clavicle swings forward as far as the reach needs, up to 35°), closes the fingers as in a frame of UAL's
+`Sword_Idle`, and keys only the arm bones, so the camera does not move. The left hand stays low, out of view. To
+change a swing or add one (`FP_<Set>_<Move>`), edit the JSON and rebuild; a key out of reach is printed.
+index.json lists the file (`fp_clips`), the clips by set (`fp_motions`) and each held weapon's `fp`.
+`hammer` and `hammer_double` are Quaternius' Medieval Weapons hammers, new in the catalog (third person: stance
+`sword`). To look at one, frame by frame (FRAME a fraction of the clip):
+
+    PREVIEW_VIEW=fp blender --background --factory-startup --python code/preview.py -- \
+        build_linux/models/fp_anims.glb out.png FP_Sword_Slash@0.4 build_linux/models/fp_superhero_m.glb build_linux/models/w_sword_grip_r.glb
+
 ## A weapon in an engine
 
 Put the weapon's grip on the socket: weapon node = `socket_<name>` x inverse(grip frame) x scale, where the grip
@@ -113,5 +137,6 @@ arms); `grip_l` with a pistol in Idle_Loop (mirrors the right); `shield_l` in Id
 - Garments fit only the Superhero female body (`f_body`, `b_peasant_f`); on other bodies they clip.
 - `b_peasant_f` shows a little skin at the hip in a jog.
 - First-person arms take UAL's whole-body clips as they are: aiming and shooting look right from `camera`, but in
-  idles (`Sword_Idle`) the hands hang below the view; an engine raises them, or first-person clips are made on
-  `jodo_fp_arms`.
+  UAL's idles and melee clips the hands leave the view; melee uses the first-person clips instead.
+- First-person clips: one-handed only (the left hand stays out of view), and the wrist twists where the hand
+  turns far from the forearm.

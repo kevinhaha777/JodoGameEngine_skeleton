@@ -35,7 +35,17 @@ def held_ids(cat):
     return out
 
 
-def index(cat, built):
+def fp_motions(clips):
+    """First-person clips by motion set: FP_<Set>_<Move> -> {set: [clip...]}."""
+    out = {}
+    for name in clips.get("clips", {}):
+        parts = name.split("_")
+        if len(parts) >= 3 and parts[0] == "FP":
+            out.setdefault(parts[1].lower(), []).append(name)
+    return out
+
+
+def index(cat, built, clips=None):
     """The manifest, for the ids in `built`."""
     bodies = [k for k in cat.get("bodies", {}) if k in built]
     garments = {}
@@ -49,7 +59,8 @@ def index(cat, built):
     held = {}
     for k, (w, s) in held_ids(cat).items():
         if k in built:
-            held[k] = {"weapon": w, "socket": s, "stance": cat["weapons"][w].get("stance", "")}
+            held[k] = {"weapon": w, "socket": s, "stance": cat["weapons"][w].get("stance", ""),
+                       "fp": cat["weapons"][w].get("fp", "")}
     characters = [k for k in cat["characters"] if k in built]
     fp_arms = {}
     for k, v in cat.get("fp_arms", {}).items():
@@ -64,7 +75,8 @@ def index(cat, built):
                 "garment's `fits` names (none: it fits any); a held weapon's `stance`: how a body holding it moves. `fp_arms`: "
                 "first-person arms on skeleton `fp_skeleton` (the body's bones less the legs, plus `camera`): an arms body "
                 "(slot body) and sleeves over it (slot top, with the bases they fit), drawn from the camera bone with "
-                "the same clips and the same held weapons.",
+                "the same clips and the same held weapons. `fp_clips`: the file of first-person clips (FP_<Set>_<Move>), "
+                "`fp_motions` them by set; a held weapon's `fp`: the set a first-person view swings it with.",
         "bodies": bodies,
         "garments": garments,
         "held": held,
@@ -72,6 +84,8 @@ def index(cat, built):
         "bases": bases,
         "fp_skeleton": cat.get("fp_arms", {}).get("skeleton", ""),
         "fp_arms": fp_arms,
+        "fp_clips": "fp_anims.glb" if "fp_anims" in built else "",
+        "fp_motions": fp_motions(clips or {}) if "fp_anims" in built else {},
     }
 
 
@@ -79,13 +93,19 @@ def main():
     cat_path, out_dir = sys.argv[1:3]
     with open(cat_path, encoding="utf-8") as f:
         cat = json.load(f)
+    clips_path = os.path.join(os.path.dirname(os.path.abspath(cat_path)), "..", "anims", "fp_clips.json")
+    clips = {}
+    if os.path.exists(clips_path):
+        with open(clips_path, encoding="utf-8") as f:
+            clips = json.load(f)
     built = {f[:-4] for f in os.listdir(out_dir) if f.endswith(".glb")}
-    m = index(cat, built)
+    m = index(cat, built, clips)
     with open(os.path.join(out_dir, "index.json"), "w", encoding="utf-8") as f:
         json.dump(m, f, indent=1)
         f.write("\n")
-    print("index.json: %d bodies, %d garments, %d held, %d characters, %d first-person arms"
-          % (len(m["bodies"]), len(m["garments"]), len(m["held"]), len(m["characters"]), len(m["fp_arms"])))
+    print("index.json: %d bodies, %d garments, %d held, %d characters, %d first-person arms, %d first-person motion sets"
+          % (len(m["bodies"]), len(m["garments"]), len(m["held"]), len(m["characters"]), len(m["fp_arms"]),
+             len(m["fp_motions"])))
 
 
 if __name__ == "__main__":

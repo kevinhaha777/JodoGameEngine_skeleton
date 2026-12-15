@@ -74,7 +74,8 @@ def main():
         bpy.context.view_layer.update()
         # the camera looks down its -Z with +Y up; the bone points the way it looks with its Z up
         cam.matrix_world = eye.matrix_world @ eye.pose.bones["camera"].matrix @ Matrix.Rotation(math.pi / 2, 4, "X")
-        cam.data.angle = math.radians(75)
+        cam.data.sensor_fit = "VERTICAL"
+        cam.data.angle = math.radians(75)  # JodoGameEngine's vertical field of view
         cam.data.clip_start = 0.01
         scene.camera = cam
         scene.render.engine = "BLENDER_WORKBENCH"

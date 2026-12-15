@@ -7,7 +7,8 @@
 #                              joints' rest transforms as an engine reads them, and REF's animations played on ours
 #   ./build.sh --models [ID...]  also assemble the characters of code/models/catalog.json (all, or the IDs) into
 #                              build_linux/models/, from the packs in JODO_MODELS (default tmp/), and check that
-#                              each one's rest pose is the skeleton's (doc/MODELS.md)
+#                              each one's rest pose is the skeleton's (doc/MODELS.md); also the first-person
+#                              clips of code/anims/fp_clips.json (fp_anims.glb)
 set -euo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 BLENDER="${BLENDER:-blender}"
@@ -50,6 +51,15 @@ if [[ -n "$MODELS" ]]; then
 	mkdir -p "$OUT/models"
 	bl "$ROOT/code/assemble.py" -- "$OUT/jodo_humanoid.blend" "$ROOT/code/models/catalog.json" \
 		"$ROOT/code/models/sockets.json" "$MODELS_DIR" "$OUT/models" ${IDS[@]+"${IDS[@]}"}
+	FINGERS="$(python3 -I -c 'import json,sys; print(json.load(open(sys.argv[1]))["fingers"]["file"])' "$ROOT/code/anims/fp_clips.json")"
+	if [[ ${#IDS[@]} -eq 0 || " ${IDS[*]} " == *" fp_anims "* ]]; then
+		if [[ -e "$MODELS_DIR/$FINGERS" ]]; then
+			bl "$ROOT/code/fp_anims.py" -- "$OUT/jodo_fp_arms.blend" "$ROOT/code/anims/fp_clips.json" \
+				"$ROOT/code/models/sockets.json" "$MODELS_DIR" "$OUT/models/fp_anims.glb"
+		else
+			echo "skipped fp_anims: not in $MODELS_DIR: $FINGERS"
+		fi
+	fi
 	for glb in "$OUT"/models/*.glb; do
 		[[ -e "$glb" ]] || continue
 		[[ ${#IDS[@]} -eq 0 || " ${IDS[*]} " == *" $(basename "$glb" .glb) "* ]] || continue

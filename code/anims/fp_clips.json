@@ -1,0 +1,575 @@
+{
+ "note": "First-person clips on code/skeleton/jodo_fp_arms.json, built by code/fp_anims.py into build_linux/models/fp_anims.glb (doc/MODELS.md, First-person motions). Seen from the `camera` bone: [right, up, forward] in metres. Each key, for each hand (`r`, `l`): `at`, where its grip socket is (code/models/sockets.json grip_r / grip_l: what the hand holds); `point`, the way the held thing's length points; `up`, the way the socket's up points (the back of the right hand, the palm of the left: the sword's flat, a gun's top); `elbow`, the way the elbow goes (optional). A hand a key leaves out takes the clip's, else `rest`; a hand given as a name takes that pose from `poses`. `t` in seconds. The fingers close as in `fingers`, a frame of a UAL clip (`file` under the models folder, `at` a fraction of the clip).",
+ "fingers": {
+  "file": "ual/Universal Animation Library[Standard]/Unreal-Godot/UAL1_Standard.glb",
+  "clip": "Sword_Idle",
+  "at": 0.0
+ },
+ "rest": {
+  "r": {
+   "at": [
+    0.24,
+    -0.28,
+    0.42
+   ],
+   "point": [
+    -0.15,
+    0.7,
+    0.7
+   ],
+   "up": [
+    1,
+    0,
+    0
+   ]
+  },
+  "l": {
+   "at": [
+    -0.3,
+    -0.55,
+    0.2
+   ],
+   "point": [
+    0.2,
+    0.3,
+    1
+   ],
+   "up": [
+    1,
+    0,
+    0
+   ]
+  }
+ },
+ "poses": {
+  "knife_idle": {
+   "at": [
+    0.2,
+    -0.2,
+    0.36
+   ],
+   "point": [
+    -0.15,
+    0.45,
+    1
+   ],
+   "up": [
+    1,
+    0.2,
+    0
+   ]
+  },
+  "sword_idle": {
+   "at": [
+    0.24,
+    -0.22,
+    0.36
+   ],
+   "point": [
+    -0.25,
+    0.8,
+    0.55
+   ],
+   "up": [
+    1,
+    0,
+    0.3
+   ]
+  },
+  "hammer_idle": {
+   "at": [
+    0.24,
+    -0.28,
+    0.4
+   ],
+   "point": [
+    -0.35,
+    0.55,
+    0.75
+   ],
+   "up": [
+    0,
+    0.6,
+    0.8
+   ]
+  }
+ },
+ "clips": {
+  "FP_Knife_Idle": {
+   "keys": [
+    {
+     "t": 0,
+     "r": "knife_idle"
+    },
+    {
+     "t": 1,
+     "r": {
+      "at": [
+       0.2,
+       -0.21,
+       0.36
+      ],
+      "point": [
+       -0.15,
+       0.45,
+       1
+      ],
+      "up": [
+       1,
+       0.2,
+       0
+      ]
+     }
+    },
+    {
+     "t": 2,
+     "r": "knife_idle"
+    }
+   ]
+  },
+  "FP_Knife_Slash": {
+   "keys": [
+    {
+     "t": 0,
+     "r": "knife_idle"
+    },
+    {
+     "t": 0.12,
+     "r": {
+      "at": [
+       0.28,
+       -0.02,
+       0.32
+      ],
+      "point": [
+       0.3,
+       0.8,
+       0.5
+      ],
+      "up": [
+       1,
+       0.6,
+       0
+      ]
+     }
+    },
+    {
+     "t": 0.2,
+     "r": {
+      "at": [
+       0.02,
+       -0.08,
+       0.38
+      ],
+      "point": [
+       -0.45,
+       0.6,
+       0.7
+      ],
+      "up": [
+       1,
+       0.6,
+       0
+      ]
+     }
+    },
+    {
+     "t": 0.28,
+     "r": {
+      "at": [
+       -0.14,
+       -0.22,
+       0.32
+      ],
+      "point": [
+       -0.8,
+       0.3,
+       0.6
+      ],
+      "up": [
+       0.6,
+       1,
+       0
+      ]
+     }
+    },
+    {
+     "t": 0.6,
+     "r": "knife_idle"
+    }
+   ]
+  },
+  "FP_Knife_Stab": {
+   "keys": [
+    {
+     "t": 0,
+     "r": "knife_idle"
+    },
+    {
+     "t": 0.12,
+     "r": {
+      "at": [
+       0.22,
+       -0.22,
+       0.26
+      ],
+      "point": [
+       -0.1,
+       0.25,
+       1
+      ],
+      "up": [
+       1,
+       0.3,
+       0
+      ]
+     }
+    },
+    {
+     "t": 0.22,
+     "r": {
+      "at": [
+       0.1,
+       -0.12,
+       0.46
+      ],
+      "point": [
+       -0.1,
+       0.1,
+       1
+      ],
+      "up": [
+       1,
+       0.3,
+       0
+      ]
+     }
+    },
+    {
+     "t": 0.32,
+     "r": {
+      "at": [
+       0.1,
+       -0.12,
+       0.45
+      ],
+      "point": [
+       -0.1,
+       0.1,
+       1
+      ],
+      "up": [
+       1,
+       0.3,
+       0
+      ]
+     }
+    },
+    {
+     "t": 0.6,
+     "r": "knife_idle"
+    }
+   ]
+  },
+  "FP_Sword_Idle": {
+   "keys": [
+    {
+     "t": 0,
+     "r": "sword_idle"
+    },
+    {
+     "t": 1,
+     "r": {
+      "at": [
+       0.24,
+       -0.232,
+       0.36
+      ],
+      "point": [
+       -0.25,
+       0.8,
+       0.55
+      ],
+      "up": [
+       1,
+       0,
+       0.3
+      ]
+     }
+    },
+    {
+     "t": 2,
+     "r": "sword_idle"
+    }
+   ]
+  },
+  "FP_Sword_Slash": {
+   "keys": [
+    {
+     "t": 0,
+     "r": "sword_idle"
+    },
+    {
+     "t": 0.2,
+     "r": {
+      "at": [
+       0.3,
+       0.0,
+       0.3
+      ],
+      "point": [
+       0.35,
+       0.9,
+       0.0
+      ],
+      "up": [
+       1,
+       0.5,
+       0.3
+      ]
+     }
+    },
+    {
+     "t": 0.32,
+     "r": {
+      "at": [
+       0.04,
+       -0.06,
+       0.38
+      ],
+      "point": [
+       -0.6,
+       0.5,
+       0.6
+      ],
+      "up": [
+       0.8,
+       1,
+       0
+      ]
+     }
+    },
+    {
+     "t": 0.42,
+     "r": {
+      "at": [
+       -0.14,
+       -0.24,
+       0.3
+      ],
+      "point": [
+       -0.9,
+       0.1,
+       0.5
+      ],
+      "up": [
+       0.3,
+       1,
+       0
+      ]
+     }
+    },
+    {
+     "t": 0.8,
+     "r": "sword_idle"
+    }
+   ]
+  },
+  "FP_Sword_Chop": {
+   "keys": [
+    {
+     "t": 0,
+     "r": "sword_idle"
+    },
+    {
+     "t": 0.25,
+     "r": {
+      "at": [
+       0.18,
+       0.06,
+       0.26
+      ],
+      "point": [
+       0.05,
+       0.8,
+       -0.5
+      ],
+      "up": [
+       1,
+       0,
+       0
+      ]
+     }
+    },
+    {
+     "t": 0.36,
+     "r": {
+      "at": [
+       0.14,
+       0.02,
+       0.36
+      ],
+      "point": [
+       -0.1,
+       0.9,
+       0.5
+      ],
+      "up": [
+       1,
+       0,
+       0
+      ]
+     }
+    },
+    {
+     "t": 0.44,
+     "r": {
+      "at": [
+       0.08,
+       -0.22,
+       0.4
+      ],
+      "point": [
+       -0.1,
+       -0.2,
+       1
+      ],
+      "up": [
+       1,
+       0,
+       0
+      ]
+     }
+    },
+    {
+     "t": 0.9,
+     "r": "sword_idle"
+    }
+   ]
+  },
+  "FP_Hammer_Idle": {
+   "keys": [
+    {
+     "t": 0,
+     "r": "hammer_idle"
+    },
+    {
+     "t": 1,
+     "r": {
+      "at": [
+       0.24,
+       -0.292,
+       0.4
+      ],
+      "point": [
+       -0.35,
+       0.55,
+       0.75
+      ],
+      "up": [
+       0,
+       0.6,
+       0.8
+      ]
+     }
+    },
+    {
+     "t": 2,
+     "r": "hammer_idle"
+    }
+   ]
+  },
+  "FP_Hammer_Smash": {
+   "keys": [
+    {
+     "t": 0,
+     "r": "hammer_idle"
+    },
+    {
+     "t": 0.3,
+     "r": {
+      "at": [
+       0.2,
+       0.06,
+       0.24
+      ],
+      "point": [
+       0.05,
+       0.75,
+       -0.6
+      ],
+      "up": [
+       0,
+       1,
+       0.5
+      ]
+     }
+    },
+    {
+     "t": 0.42,
+     "r": {
+      "at": [
+       0.14,
+       0.0,
+       0.36
+      ],
+      "point": [
+       -0.05,
+       0.9,
+       0.45
+      ],
+      "up": [
+       0,
+       -0.45,
+       1
+      ]
+     }
+    },
+    {
+     "t": 0.5,
+     "r": {
+      "at": [
+       0.08,
+       -0.2,
+       0.42
+      ],
+      "point": [
+       -0.05,
+       -0.1,
+       1
+      ],
+      "up": [
+       0,
+       -1,
+       -0.1
+      ]
+     }
+    },
+    {
+     "t": 0.62,
+     "r": {
+      "at": [
+       0.08,
+       -0.22,
+       0.41
+      ],
+      "point": [
+       -0.05,
+       -0.15,
+       1
+      ],
+      "up": [
+       0,
+       -1,
+       -0.15
+      ]
+     }
+    },
+    {
+     "t": 1.0,
+     "r": "hammer_idle"
+    }
+   ]
+  }
+ }
+}
