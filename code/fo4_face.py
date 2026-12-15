@@ -149,10 +149,17 @@ def _face(p, named, ref_in):
 
 # ---- the race: its tint layers
 
-def tint_options(plugin, race=0x13746, female=True):
+def colors(esm, plugin):
+    """{form ID: 0xBBGGRR} of the colour records of Fallout4.esm and of `plugin`, whose only master it is."""
+    return {fid: struct.unpack("<I", v)[0] & 0xFFFFFF for d in (esm, plugin) for _, fid, subs in records(d, {"CLFM"})
+            for st, v in subs if st == "CNAM" and len(v) == 4}
+
+
+def tint_options(plugin, named, race=0x13746, female=True):
     """The race's tint options as the plugin (the last one to change the race) has them:
-    {index: (textures, kind)}, kind the TTEF flags' first (1 a mask coloured by the save, 2 a detail with its own
-    colour)."""
+    {index: (textures, blend, {colour: blend})}. One texture is a mask the save colours (no alpha of its own), each
+    colour (`named`: `colors`) with its blend; three (diffuse, normal, specular, the last two may be empty) a detail
+    with its own colour, put on by `blend`. A blend: 0 over, 1 multiply, 2 overlay, 3 soft light, 4 hard light."""
     out = {}
     for _, fid, subs in records(plugin, {"RACE"}):
         if fid & 0xFFFFFF != race:
@@ -160,14 +167,17 @@ def tint_options(plugin, race=0x13746, female=True):
         starts = [i for i, (st, _) in enumerate(subs) if st == "NAM0" and i + 1 < len(subs) and subs[i + 1][0] == ("FNAM" if female else "MNAM")]
         if not starts:
             continue
-        cur = flags = None
+        cur = None
         for st, v in subs[starts[-1]:]:
-            if st == "TTEF":
-                flags = struct.unpack("<H", v)[0]
-            elif st == "TETI":
-                cur = out.setdefault(struct.unpack("<HH", v)[1], ([], flags))
+            if st == "TETI":
+                cur = out.setdefault(struct.unpack("<HH", v)[1], [[], 0, {}])
             elif st == "TTET" and cur is not None:
                 cur[0].append(v.rstrip(b"\0").decode("latin1"))
+            elif st == "TTEB" and cur is not None:
+                cur[1], = struct.unpack("<I", v)
+            elif st == "TTEC" and cur is not None:
+                # a colour: its form, strength, template index, blend
+                cur[2].update((named[c], op) for c, _, _, op in struct.iter_unpack("<IfHI", v) if c in named)
     return out
 
 

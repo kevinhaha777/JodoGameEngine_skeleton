@@ -113,7 +113,10 @@ what is not there. These files are the mods' and the game's: for the user's own 
   minima and maxima); the head follows the face bones by its `_facebones` weights. `python3 -I code/fo4_face.py
   SAVE.fos` prints them. With it the save's head parts: HiPolyFaces' seamless head, The Eyes of Beauty's eyes and
   lashes, KS Hairdos' Da Bomb Hat with the game's longshoreman's cap (`fo4_hair_dabomb`, `h_ks_dabomb`).
-- Not yet: the save's skin tone and make-up (tint layers), the hair colour (a tint near Orchid), BodySlide sliders
+- The save's make-up and marks (tint layers) are painted on the head's texture: an option of the race with one
+  texture is a mask in the save's colour, one with three a detail in its own (by its alpha); each is put on by the
+  blend the race gives it (over, soft light, ...).
+- Not yet: the save's skin tone, the hair colour (a tint near Orchid), BodySlide sliders
   and LooksMenu body morphs, mouth and teeth; a dark line at the
   wrists, where the hands' texture meets the body's.
 

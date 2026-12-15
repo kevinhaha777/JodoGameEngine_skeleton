@@ -403,14 +403,15 @@ def fit_over(objs, body_glb, gap):
 
 
 def tint_layers(src):
-    """The save's tint layers as the face texture takes them: [(texture path, colour or None, value)], the colour
-    None for a detail that has its own (brows, moles, freckles). Skin tone is the shape's own tint."""
+    """The save's tint layers as the face texture takes them: [(texture path, colour or None, value, blend)], the
+    colour None for a detail that has its own (brows, moles, freckles). Skin tone is the shape's own tint."""
     if not FACE or not _face_cache.get("tints"):
         return []
-    opts = fo4_face.tint_options(src.data(FACE["tint_race"]))
+    plugin = src.data(FACE["tint_race"])
+    opts = fo4_face.tint_options(plugin, fo4_face.colors(src.data(FACE["race"]), plugin))
     out = []
     for idx, col, val in _face_cache["tints"]:
-        texs, kind = opts.get(idx, ([], None))
+        texs, blend, by_color = opts.get(idx, ([], 0, {}))
         if not texs or not texs[0] or "skintone" in texs[0].lower():
             continue
         name = "game:textures/" + texs[0].replace("\\", "/").lower()
@@ -418,17 +419,32 @@ def tint_layers(src):
             print("tint %s: not found" % name)
             continue
         path = src.path(name)
-        rgb = None if col == 0xFFFFFFFF or kind == 2 else [(col >> k & 255) / 255 for k in (0, 8, 16)]
-        out.append((path, rgb, val))
+        rgb = None if len(texs) > 1 else [(col >> k & 255) / 255 for k in (0, 8, 16)]
+        out.append((path, rgb, val, by_color.get(col & 0xFFFFFF, blend)))
     return out
 
 
-def paint(px, size, layers):
-    """The face's pixels (rows of RGBA) with the tint layers painted over, as the game does: a mask lerps to its
-    colour by mask x value; a detail lerps to its own colour by its alpha x value."""
+def blended(base, top, blend):
+    """`top` on `base` (colours 0..1) as the race's blend says: 0 over, 1 multiply, 2 overlay, 3 soft light,
+    4 hard light."""
     import numpy as np
 
-    for path, rgb, val in layers:
+    if blend == 1:
+        return base * top
+    if blend == 3:
+        return np.where(top < 0.5, 2 * base * top + base * base * (1 - 2 * top),
+                        2 * base * (1 - top) + np.sqrt(base) * (2 * top - 1))
+    if blend in (2, 4):
+        return np.where((base if blend == 2 else top) < 0.5, 2 * base * top, 1 - 2 * (1 - base) * (1 - top))
+    return top
+
+
+def paint(px, size, layers):
+    """The face's pixels (rows of RGBA) with the tint layers painted over, as the game does: a mask's colour by
+    mask x value, a detail's own colour by its alpha x value, each put on by its blend."""
+    import numpy as np
+
+    for path, rgb, val, blend in layers:
         img = bpy.data.images.load(path)
         if tuple(img.size) != tuple(size):
             img.scale(*size)
@@ -437,11 +453,10 @@ def paint(px, size, layers):
         t = t.reshape(-1, 4)
         bpy.data.images.remove(img)
         if rgb is None:
-            a = t[:, 3:4] * val
-            px[:, :3] = px[:, :3] * (1 - a) + t[:, :3] * a
+            a, top = t[:, 3:4] * val, t[:, :3]
         else:
-            a = t[:, 0:1] * val
-            px[:, :3] = px[:, :3] * (1 - a) + np.array(rgb, dtype=np.float32) * a
+            a, top = t[:, 0:1] * val, np.array(rgb, dtype=np.float32)
+        px[:, :3] = px[:, :3] * (1 - a) + blended(px[:, :3], top, blend) * a
     return px
 
 
