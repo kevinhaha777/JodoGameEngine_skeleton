@@ -2,7 +2,10 @@
 Same names, parents and rest transforms mean one file's animations play on the other's skeleton with no retarget.
 Plain Python (no bpy). Exit 1 when names or parents differ, or a transform is off by more than the tolerances.
 
-    python3 -I code/compare_gltf.py OURS.glb THEIRS.glb [--tol METRES] [--deg DEGREES]
+    python3 -I code/compare_gltf.py OURS.glb THEIRS.glb [--tol METRES] [--deg DEGREES] [--part]
+
+--part: OURS is a part of THEIRS (first-person arms of the whole body): bones only theirs, and bones only ours
+(added at the ends, such as `camera`), are listed but allowed; the bones in both must match.
 """
 import argparse
 import json
@@ -61,6 +64,7 @@ def main():
     ap.add_argument("theirs")
     ap.add_argument("--tol", type=float, default=0.001)
     ap.add_argument("--deg", type=float, default=0.1)
+    ap.add_argument("--part", action="store_true")
     a = ap.parse_args()
     o = bone_nodes(read_glb(a.ours))
     t = bone_nodes(read_glb(a.theirs))
@@ -89,7 +93,7 @@ def main():
         print("%s: worst %.5f %s (%s), %d over %.4g" % (what, worst[0], unit, worst[1], len(off), tol))
         for d, n in sorted(off, reverse=True)[:10]:
             print("  %s off by %.5f %s" % (n, d, unit))
-    ok = not (missing or extra or parents or bad)
+    ok = not (parents or bad) and (a.part or not (missing or extra))
     print("rest pose as an engine sees it: " + ("same" if ok else "DIFFERS"))
     sys.exit(0 if ok else 1)
 

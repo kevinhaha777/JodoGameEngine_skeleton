@@ -4,14 +4,15 @@
 
 FRAME is a fraction of the action (0..1, default 0.5). ACTION "rest" renders the rest pose. Workbench renderer
 with the models' textures, seen from the front-left; PREVIEW_VIEW=side: from the characters' right, in a row
-going away from the eye (aiming poses).
+going away from the eye (aiming poses). PREVIEW_VIEW=fp: the files layered in one place (first-person arms, a
+held weapon) and seen from the `camera` bone of the first that has one, as a first-person game would draw them.
 """
 import math
 import os
 import sys
 
 import bpy
-from mathutils import Vector
+from mathutils import Matrix, Vector
 
 
 def new_objects(fn):
@@ -47,7 +48,8 @@ def main():
         action = sorted(found, key=lambda a: len(a.name))[0]
 
     side = os.environ.get("PREVIEW_VIEW") == "side"
-    gap = 1.6
+    fp = os.environ.get("PREVIEW_VIEW") == "fp"
+    gap = 0.0 if fp else 1.6
     for i, path in enumerate(chars):
         objs = new_objects(lambda: bpy.ops.import_scene.gltf(filepath=path))
         roots = [o for o in objs if o.parent is None]
@@ -67,6 +69,22 @@ def main():
     width = max(2.4, len(chars) * gap)
     cam = bpy.data.objects.new("cam", bpy.data.cameras.new("cam"))
     scene.collection.objects.link(cam)
+    eye = next((a for a in bpy.data.objects if a.type == "ARMATURE" and "camera" in a.pose.bones), None)
+    if fp and eye:
+        bpy.context.view_layer.update()
+        # the camera looks down its -Z with +Y up; the bone points the way it looks with its Z up
+        cam.matrix_world = eye.matrix_world @ eye.pose.bones["camera"].matrix @ Matrix.Rotation(math.pi / 2, 4, "X")
+        cam.data.angle = math.radians(75)
+        cam.data.clip_start = 0.01
+        scene.camera = cam
+        scene.render.engine = "BLENDER_WORKBENCH"
+        scene.display.shading.light = "STUDIO"
+        scene.display.shading.color_type = "TEXTURE"
+        scene.render.resolution_x, scene.render.resolution_y = 960, 540
+        scene.render.filepath = out
+        bpy.ops.render.render(write_still=True)
+        print("rendered %s: %s at frame %d, first person" % (out, action.name if action else "rest", scene.frame_current))
+        return
     cam.data.type = "ORTHO"
     cam.data.ortho_scale = width + 0.6
     cam.location = Vector((-12.0, 0, 1.0)) if side else Vector((-4.0, -12.0, 1.0))

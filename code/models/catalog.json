@@ -62,5 +62,16 @@
     "soldier_m":   {"parts": ["superhero_m"], "hold": {"grip_r": "rifle"}},
     "mannequin_guns": {"parts": ["mannequin"], "hold": {"grip_r": "smg", "back": "shotgun"}},
     "sniper_m":    {"parts": ["superhero_m"], "hold": {"grip_r": "sniper"}}
+  },
+  "fp_arms": {
+    "note": "First-person arms, each built alone on `skeleton` (code/skeleton/jodo_fp_arms.json): the parts' vertices that hang mostly on bones starting with one of `arms` are kept, the rest cut away. An arms body is slot body; sleeves go over it, slot top, with `fits` as for garments. They play the body's clips and hold the same weapons (the hand sockets are on the same bones).",
+    "skeleton": "jodo_fp_arms",
+    "arms": ["upperarm", "lowerarm", "hand", "thumb", "index", "middle", "ring", "pinky"],
+    "fp_superhero_m": {"parts": ["superhero_m"]},
+    "fp_superhero_f": {"parts": ["superhero_f"]},
+    "fp_mannequin": {"parts": ["mannequin"]},
+    "fp_ranger_m": {"parts": ["ranger_m"]},
+    "fp_ranger_f": {"parts": ["ranger_f"]},
+    "fp_f_shirt": {"parts": ["peasant_arms_f"], "shapes": {"Size": 1}, "slot": "top", "fits": ["superhero_f"]}
   }
 }

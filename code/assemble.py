@@ -248,11 +248,38 @@ def assemble_held(hid, wid, socket_name, cat, sockets, skeleton, models, out_dir
     print("assembled %s: %s in %s, on %s" % (hid, wid, socket_name, s["bone"]))
 
 
+def keep_arms(meshes, ours, keep):
+    """First-person arms: delete the vertices that do not hang mostly (half their weight or more) on bones named
+    with one of the `keep` prefixes, and the vertex groups of bones the arms skeleton lacks."""
+    import bmesh
+
+    gone = 0
+    for m in meshes:
+        arm_groups = {g.index for g in m.vertex_groups if g.name.startswith(tuple(keep))}
+        bm = bmesh.new()
+        bm.from_mesh(m.data)
+        deform = bm.verts.layers.deform.verify()
+        dead = [v for v in bm.verts if sum(w for g, w in v[deform].items() if g in arm_groups) < 0.5]
+        bmesh.ops.delete(bm, geom=dead, context="VERTS")
+        bm.to_mesh(m.data)
+        bm.free()
+        gone += len(dead)
+        for g in [g for g in m.vertex_groups if g.name not in ours.data.bones]:
+            m.vertex_groups.remove(g)
+    return gone
+
+
 def assemble(cid, ch, cat, sockets, skeleton, models, out_dir):
     bpy.ops.wm.open_mainfile(filepath=skeleton)
     ours = next(o for o in bpy.data.objects if o.type == "ARMATURE")
     keep_actions = set(bpy.data.actions)
     parts = [add_part(os.path.join(models, cat["parts"][pid]["file"]), ours) for pid in ch["parts"]]
+    if "arms" in ch:
+        gone = keep_arms([m for p in parts for m in p], ours, ch["arms"])
+        parts = [[m for m in p if len(m.data.vertices)] for p in parts]
+        for o in [o for o in bpy.data.objects if o.type == "MESH" and not len(o.data.vertices)]:
+            bpy.data.objects.remove(o, do_unlink=True)
+        print("%s: %d vertices off the arms removed" % (cid, gone))
     for name, value in ch.get("shapes", {}).items():
         for m in (m for p in parts for m in p):
             keys = m.data.shape_keys
@@ -265,7 +292,8 @@ def assemble(cid, ch, cat, sockets, skeleton, models, out_dir):
     for a in [a for a in bpy.data.actions if a not in keep_actions]:
         bpy.data.actions.remove(a)
     for name, s in sockets.items():
-        add_socket(name, s, ours)
+        if s["bone"] in ours.data.bones:
+            add_socket(name, s, ours)
     held = []
     for socket_name, wid in ch.get("hold", {}).items():
         if socket_name not in sockets:
@@ -303,7 +331,8 @@ def main():
         if lost:
             print("skipped %s: not in %s: %s" % (cid, models, ", ".join(lost)))
             continue
-        assemble(cid, ch, cat, sockets, skeleton, models, out_dir)
+        rig = os.path.join(os.path.dirname(skeleton), ch["skeleton"] + ".blend") if "skeleton" in ch else skeleton
+        assemble(cid, ch, cat, sockets, rig, models, out_dir)
 
 
 if __name__ == "__main__":

@@ -1,0 +1,9 @@
+{
+  "name": "jodo_fp_arms",
+  "note": "First-person arms: jodo_humanoid.json less the legs, plus a `camera` bone where the eyes are (doc/SKELETON.md, First-person arms). Every bone it keeps is jodo_humanoid's, so UAL animations play on it as on the whole body; an engine puts its view at `camera` (looking along the bone, -Y at rest, Z up) and draws the arms from there. Blender space: metres, Z up, facing -Y, T-pose.",
+  "from": "jodo_humanoid.json",
+  "drop": ["thigh_l", "thigh_r"],
+  "bones": [
+    {"name": "camera", "parent": "Head", "head": [0, -0.09, 1.66], "tail": [0, -0.19, 1.66], "roll": 0}
+  ]
+}

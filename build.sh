@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
-# Builds the skeleton (code/skeleton/jodo_humanoid.json) into build_linux/ as .blend, .glb and .fbx, then reads the
-# .glb back and checks it against the file. Needs Blender (BLENDER=path, else `blender` on PATH).
+# Builds the skeletons (code/skeleton/*.json: the body, jodo_humanoid, and the first-person arms, jodo_fp_arms) into
+# build_linux/ as .blend, .glb and .fbx, then reads each .glb back and checks it against its file, and checks that
+# the arms' bones are the body's. Needs Blender (BLENDER=path, else `blender` on PATH).
 #   ./build.sh                 build and check
 #   ./build.sh REF.glb...      also check against reference rigs (Quaternius' UAL1 / UAL2 .glb in tmp/): bones, the
 #                              joints' rest transforms as an engine reads them, and REF's animations played on ours
@@ -24,9 +25,14 @@ for arg in "$@"; do
 	else REFS+=("$arg"); fi
 done
 
-bl "$ROOT/code/build_skeleton.py" -- "$SKEL" "$OUT"
-bl "$ROOT/code/dump_bones.py" -- "$OUT/jodo_humanoid.glb" "$OUT/roundtrip.json"
-python3 -I "$ROOT/code/compare_bones.py" "$SKEL" "$OUT/roundtrip.json"
+for json in "$ROOT"/code/skeleton/*.json; do
+	name="$(basename "$json" .json)"
+	bl "$ROOT/code/build_skeleton.py" -- "$json" "$OUT"
+	bl "$ROOT/code/dump_bones.py" -- "$OUT/$name.glb" "$OUT/roundtrip.json"
+	python3 -I "$ROOT/code/compare_bones.py" "$json" "$OUT/roundtrip.json"
+done
+printf 'jodo_fp_arms in jodo_humanoid: '
+python3 -I "$ROOT/code/compare_gltf.py" --part "$OUT/jodo_fp_arms.glb" "$OUT/jodo_humanoid.glb" | tail -1
 
 for arg in ${REFS[@]+"${REFS[@]}"}; do
 	REF="$(realpath "$arg")"
@@ -35,6 +41,8 @@ for arg in ${REFS[@]+"${REFS[@]}"}; do
 	python3 -I "$ROOT/code/compare_bones.py" "$SKEL" "$OUT/reference.json"
 	python3 -I "$ROOT/code/compare_gltf.py" "$OUT/jodo_humanoid.glb" "$REF"
 	bl "$ROOT/code/check_animation.py" -- "$OUT/jodo_humanoid.glb" "$REF"
+	printf 'jodo_fp_arms: '
+	bl "$ROOT/code/check_animation.py" -- "$OUT/jodo_fp_arms.glb" "$REF" | tail -1
 done
 
 if [[ -n "$MODELS" ]]; then
@@ -46,7 +54,8 @@ if [[ -n "$MODELS" ]]; then
 		[[ -e "$glb" ]] || continue
 		[[ ${#IDS[@]} -eq 0 || " ${IDS[*]} " == *" $(basename "$glb" .glb) "* ]] || continue
 		printf '%s: ' "$(basename "$glb" .glb)"
-		python3 -I "$ROOT/code/compare_gltf.py" "$glb" "$OUT/jodo_humanoid.glb" | tail -1
+		rig=jodo_humanoid; [[ "$(basename "$glb")" == fp_* ]] && rig=jodo_fp_arms
+		python3 -I "$ROOT/code/compare_gltf.py" "$glb" "$OUT/$rig.glb" | tail -1
 	done
 	python3 -I "$ROOT/code/manifest.py" "$ROOT/code/models/catalog.json" "$OUT/models"
 fi

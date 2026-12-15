@@ -2,8 +2,13 @@
 
 A file is {"name", "bones": [{"name", "parent", "head", "tail", "roll"?}]}, heads and tails in Blender space
 (metres, Z up, facing -Y). A bone whose name ends in _l, and that has no _r entry, is mirrored to _r (X negated).
+
+A file can instead be made from another: {"name", "from": "other.json", "drop": [bone...], "bones": [...]} takes
+the other file's bones less each dropped bone and everything under it, then adds its own `bones` (mirrored the
+same way). The bones it keeps are the other's exactly, so the other's animations play on it.
 """
 import json
+import os
 
 
 def mirror_name(name):
@@ -13,14 +18,29 @@ def mirror_name(name):
 def load(path):
     with open(path, encoding="utf-8") as f:
         data = json.load(f)
-    return data.get("name", ""), expand(data["bones"])
+    if "from" not in data:
+        return data.get("name", ""), expand(data["bones"])
+    _, base = load(os.path.join(os.path.dirname(path), data["from"]))
+    gone = set(data.get("drop", []))
+    by = {b["name"]: b for b in base}
+
+    def dropped(b):
+        while b:
+            if b["name"] in gone:
+                return True
+            b = by.get(b["parent"]) if b["parent"] else None
+        return False
+
+    kept = [b for b in base if not dropped(b)]
+    out = kept + expand_new(data.get("bones", []))
+    check(out)
+    return data.get("name", ""), out
 
 
-def expand(bones):
+def expand_new(bones):
+    """Added bones, mirrored as in expand, unchecked (their parents are in the base)."""
     names = {b["name"] for b in bones}
-    out = []
-    for b in bones:
-        out.append(dict(b))
+    out = [dict(b) for b in bones]
     for b in bones:
         r = mirror_name(b["name"])
         if r != b["name"] and r not in names:
@@ -31,6 +51,11 @@ def expand(bones):
                 "tail": [-b["tail"][0], b["tail"][1], b["tail"][2]],
                 "roll": -b.get("roll", 0.0),
             })
+    return out
+
+
+def expand(bones):
+    out = expand_new(bones)
     check(out)
     return out
 

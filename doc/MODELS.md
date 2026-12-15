@@ -67,6 +67,20 @@ character editor, `--edit`):
 (weapon, socket, stance), characters that were built, and `bases` (each body's first part, for `fits`). All are on our skeleton (`same`), so an engine draws a body, its
 garments and its weapons with the same clip.
 
+## First-person arms
+
+`fp_arms` in the catalog: arms for a first-person view, each built alone on `code/skeleton/jodo_fp_arms.json` (the
+body's bones less the legs, plus `camera`; doc/SKELETON.md). A part's vertices that hang half or more on the bones
+the section's `arms` prefixes name (upper arm down to the fingertips) are kept, the rest cut away: `fp_superhero_m`,
+`fp_superhero_f`, `fp_mannequin`, `fp_ranger_m`, `fp_ranger_f`, and sleeves over an arms body (`fp_f_shirt`, slot
+`top`, `fits` as for garments). Each is checked `same` against the arms skeleton. More are only catalog entries.
+
+They play the body's clips and hold the same `w_<weapon>_grip_r` models (the grips are on the hand bones); the
+engine draws them from the `camera` bone. index.json lists them in `fp_arms`, with `fp_skeleton`. To see them:
+
+    PREVIEW_VIEW=fp blender --background --factory-startup --python code/preview.py -- \
+        UAL1_Standard.glb out.png Pistol_Aim_Neutral build_linux/models/fp_superhero_m.glb build_linux/models/w_pistol_grip_r.glb
+
 ## A weapon in an engine
 
 Put the weapon's grip on the socket: weapon node = `socket_<name>` x inverse(grip frame) x scale, where the grip
@@ -98,3 +112,6 @@ arms); `grip_l` with a pistol in Idle_Loop (mirrors the right); `shield_l` in Id
 - Two-handed holds (the left hand on a two-handed weapon) are left to the animation.
 - Garments fit only the Superhero female body (`f_body`, `b_peasant_f`); on other bodies they clip.
 - `b_peasant_f` shows a little skin at the hip in a jog.
+- First-person arms take UAL's whole-body clips as they are: aiming and shooting look right from `camera`, but in
+  idles (`Sword_Idle`) the hands hang below the view; an engine raises them, or first-person clips are made on
+  `jodo_fp_arms`.

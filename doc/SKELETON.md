@@ -19,6 +19,15 @@ they are kept. Blender space: metres, Z up, facing -Y, T-pose, pelvis at 0.9167.
 UAL's right side is not an exact mirror of the left (leg rolls), and a mirrored right side turns `foot_r` and
 `ball_r` by about 0.1°.
 
+## code/skeleton/jodo_fp_arms.json: first-person arms
+
+Made from jodo_humanoid.json (`"from"`, `"drop"`; code/bones.py): every bone less the legs (`thigh` down), 56 with
+one added, `camera` under `Head`, at the eyes (0, -0.09, 1.66), pointing forward (-Y) with Z up. The bones it keeps
+are the body's exactly (`./build.sh` checks: `jodo_fp_arms in jodo_humanoid: same`, and with reference files,
+`jodo_fp_arms: animations: play the same`), so UAL's clips and anything made on the body play on it. The spine and
+head are kept so the arms move with the body as in the clip; an engine puts its view at `camera` and draws the arms
+(doc/MODELS.md, First-person arms) from there.
+
 ## What fits, checked
 
 | Quaternius file (free Standard downloads) | Names, parents | Rest pose | Animations on ours |

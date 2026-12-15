@@ -12,10 +12,14 @@ import sys
 
 def entries(cat):
     """Everything built as a character: characters; garments and bodies, each alone, for an engine to layer and
-    arm."""
+    arm; first-person arms, on their own skeleton, cut to the bones the section's `arms` prefixes name."""
     out = dict(cat["characters"])
     for sec in ("garments", "bodies"):
         out.update({k: v for k, v in cat.get(sec, {}).items() if k != "note"})
+    fp = cat.get("fp_arms", {})
+    for k, v in fp.items():
+        if k not in ("note", "skeleton", "arms"):
+            out[k] = dict(v, skeleton=fp["skeleton"], arms=fp["arms"])
     return out
 
 
@@ -47,18 +51,27 @@ def index(cat, built):
         if k in built:
             held[k] = {"weapon": w, "socket": s, "stance": cat["weapons"][w].get("stance", "")}
     characters = [k for k in cat["characters"] if k in built]
+    fp_arms = {}
+    for k, v in cat.get("fp_arms", {}).items():
+        if k not in ("note", "skeleton", "arms") and k in built:
+            fp_arms[k] = {"slot": v.get("slot", "body"), "fits": v.get("fits", [])}
     every = entries(cat)
     bases = {k: every[k]["parts"][0] for k in bodies + characters}
     return {
         "note": "Written by code/manifest.py: the models in this folder an engine can swap (doc/MODELS.md, Parts "
                 "to swap). Each is on the same skeleton: draw a body, any garments over it (hiding the body limbs a "
                 "garment covers) and any held weapons, all with the same clip. `bases`: each body's first part, which a "
-                "garment's `fits` names (none: it fits any); a held weapon's `stance`: how a body holding it moves.",
+                "garment's `fits` names (none: it fits any); a held weapon's `stance`: how a body holding it moves. `fp_arms`: "
+                "first-person arms on skeleton `fp_skeleton` (the body's bones less the legs, plus `camera`): an arms body "
+                "(slot body) and sleeves over it (slot top, with the bases they fit), drawn from the camera bone with "
+                "the same clips and the same held weapons.",
         "bodies": bodies,
         "garments": garments,
         "held": held,
         "characters": characters,
         "bases": bases,
+        "fp_skeleton": cat.get("fp_arms", {}).get("skeleton", ""),
+        "fp_arms": fp_arms,
     }
 
 
@@ -71,8 +84,8 @@ def main():
     with open(os.path.join(out_dir, "index.json"), "w", encoding="utf-8") as f:
         json.dump(m, f, indent=1)
         f.write("\n")
-    print("index.json: %d bodies, %d garments, %d held, %d characters"
-          % (len(m["bodies"]), len(m["garments"]), len(m["held"]), len(m["characters"])))
+    print("index.json: %d bodies, %d garments, %d held, %d characters, %d first-person arms"
+          % (len(m["bodies"]), len(m["garments"]), len(m["held"]), len(m["characters"]), len(m["fp_arms"])))
 
 
 if __name__ == "__main__":
