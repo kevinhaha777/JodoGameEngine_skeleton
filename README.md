@@ -11,6 +11,7 @@ Quaternius' Universal Animation Library 1 and 2 play on it with no retarget, wit
 ./run.sh preview Sword_Idle  # them side by side playing a UAL animation, as a .png
 ./run_demo_skeleton.sh     # them in JodoGameEngine (../JodoGameEngine), on its fitting map
 ./run_demo_skeleton.sh --edit  # the character editor there: swap body, garments, weapons, animation
+./run_edit.sh               # the same (run_edit.bat on Windows, with models built on Linux/WSL)
 ```
 
 Needs Blender (tested with 5.3; `BLENDER=/path/to/blender` if not on PATH) and Python 3.
