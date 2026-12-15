@@ -91,6 +91,23 @@ class Nif:
         r.one("i")  # collision
         return name, (t, rot, s)
 
+    def nodes(self):
+        """Every NiNode (and kin): {name: (parent name or None, (translation, 3x3 rows, scale))}."""
+        kinds = ("NiNode", "BSFadeNode", "BSLeafAnimNode", "BSMultiBoundNode", "BSOrderedNode", "BSValueNode")
+        out, parent = {}, {}
+        for i, (k, _, _) in enumerate(self.blocks):
+            if k not in kinds:
+                continue
+            r = self.reader(i)
+            name, xf = self.av_object(r)
+            kids = r.take("%di" % r.one("I"))
+            out[i] = (name, xf)
+            for c in kids:
+                if c >= 0:
+                    parent[c] = i
+        return {name: (out[parent[i]][0] if i in parent and parent[i] in out else None, xf)
+                for i, (name, xf) in out.items()}
+
     def shapes(self):
         out = []
         for i, (kind, _, _) in enumerate(self.blocks):

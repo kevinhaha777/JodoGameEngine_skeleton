@@ -18,6 +18,7 @@ from mathutils import Matrix, Vector
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import ba2  # noqa: E402
+import fo4_face  # noqa: E402
 import nif  # noqa: E402
 
 TEXTURE_SIZE = 2048
@@ -191,9 +192,42 @@ def size_skeleton(ours, bones, torso, fo4):
 def read_shapes(spec, src):
     out = []
     for sh in spec["shapes"]:
-        out.extend((s, sh) for s in nif.Nif(sh["file"], src.data(sh["file"])).shapes()
-                   if not sh.get("only") or s["name"] in sh["only"])
+        for s in nif.Nif(sh["file"], src.data(sh["file"])).shapes():
+            if sh.get("only") and s["name"] not in sh["only"]:
+                continue
+            if sh.get("face"):
+                s = dict(s, positions=save_face(s, src))
+            out.append((s, sh))
     return out
+
+
+FACE = None  # fo4.json's `face`: where the player's face is read from (fo4_face.py)
+_face_cache = {}
+
+
+def save_face(shape, src):
+    """The head shape's vertices with the face of the user's latest save (code/fo4_face.py)."""
+    if "faced" not in _face_cache:
+        save = fo4_face.latest_save(FACE["saves"])
+        if not save:
+            print("no save in %s: the head as it is" % ", ".join(FACE["saves"]))
+            _face_cache["faced"] = None
+        else:
+            face, _ = fo4_face.read_save(save)
+            names = fo4_face.morph_names(src.data(FACE["race"]))
+            tri, _ = fo4_face.read_tri(src.data(FACE["tri"]))
+            fb = nif.Nif(FACE["facebones"], src.data(FACE["facebones"])).shapes()[0]
+            skel = nif.Nif(FACE["skeleton"], src.data(FACE["skeleton"])).nodes()
+            regions = json.loads(src.data(FACE["regions"]).decode("utf-8"))
+            offsets = fo4_face.bone_offsets(regions, face["regions"])
+            morphs = {names[k]: v for k, v in face["morphs"].items() if k in names}
+            print("face from %s: morphs %s, %d regions moving %d face bones" % (
+                os.path.basename(save), morphs, len(face["regions"]), len(offsets)))
+            _face_cache["faced"] = (morphs, tri, fb, skel, offsets)
+    f = _face_cache["faced"]
+    if not f or len(shape["positions"]) != len(f[2]["positions"]):
+        return shape["positions"]
+    return fo4_face.deform(shape["positions"], *f)
 
 
 def build(mid, spec, bones, ours, src, models):
@@ -381,8 +415,9 @@ def main():
     with open(cfg_path, encoding="utf-8") as f:
         cfg = json.load(f)
     bones = full_map(cfg["bones"])
-    global METRE, TORSO, SKELETONS
+    global METRE, TORSO, SKELETONS, FACE
     METRE = cfg.get("metre")
+    FACE = cfg.get("face")
     TORSO = cfg.get("torso")
     SKELETONS = os.path.dirname(os.path.abspath(skeleton))
     os.makedirs(out_dir, exist_ok=True)

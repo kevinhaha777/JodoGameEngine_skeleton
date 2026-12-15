@@ -104,7 +104,14 @@ what is not there. These files are the mods' and the game's: for the user's own 
   `under`): the game's underwear, its own shape only (`only`), placed as the body (`on`) and pushed out over it
   where it would sink in (`fit_over`). `fo4_hair_traveler` (`h_ks_traveler`, slot `hair`): KS Hairdos' Traveler,
   its alpha cutting the strands (`alpha`), tinted. More are more `models` entries.
-- Not yet: BodySlide sliders and LooksMenu morphs, the head's face morphs, mouth and teeth; a dark line at the
+- The face of the user's latest save (`face`, `code/fo4_face.py`, plain Python): the player's record in the .fos
+  gives its morph presets (named by HumanRace in Fallout4.esm, morphs of the head's chargen .tri) and face regions
+  (`HumanRaceFacialBoneRegionsFemale.txt`: each moves face bones of `skeleton_female_facebones.nif` between its
+  minima and maxima); the head follows the face bones by its `_facebones` weights. `python3 -I code/fo4_face.py
+  SAVE.fos` prints them. With it the save's head parts: HiPolyFaces' seamless head, The Eyes of Beauty's eyes and
+  lashes, KS Hairdos' Da Bomb Hat with the game's longshoreman's cap (`fo4_hair_dabomb`, `h_ks_dabomb`).
+- Not yet: the save's skin tone and make-up (tint layers), the hair colour (a tint near Orchid), BodySlide sliders
+  and LooksMenu body morphs, mouth and teeth; a dark line at the
   wrists, where the hands' texture meets the body's.
 
 ## First-person arms
