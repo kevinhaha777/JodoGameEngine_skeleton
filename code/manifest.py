@@ -41,17 +41,24 @@ def index(cat, built):
         if g.get("slot") == "body":
             bodies.insert(0, k)
         else:
-            garments[k] = {"slot": g.get("slot", k), "covers": g.get("covers", [])}
-    held = {k: {"weapon": w, "socket": s} for k, (w, s) in held_ids(cat).items() if k in built}
+            garments[k] = {"slot": g.get("slot", k), "covers": g.get("covers", []), "fits": g.get("fits", [])}
+    held = {}
+    for k, (w, s) in held_ids(cat).items():
+        if k in built:
+            held[k] = {"weapon": w, "socket": s, "stance": cat["weapons"][w].get("stance", "")}
     characters = [k for k in cat["characters"] if k in built]
+    every = entries(cat)
+    bases = {k: every[k]["parts"][0] for k in bodies + characters}
     return {
         "note": "Written by code/manifest.py: the models in this folder an engine can swap (doc/MODELS.md, Parts "
                 "to swap). Each is on the same skeleton: draw a body, any garments over it (hiding the body limbs a "
-                "garment covers) and any held weapons, all with the same clip.",
+                "garment covers) and any held weapons, all with the same clip. `bases`: each body's first part, which a "
+                "garment's `fits` names (none: it fits any); a held weapon's `stance`: how a body holding it moves.",
         "bodies": bodies,
         "garments": garments,
         "held": held,
         "characters": characters,
+        "bases": bases,
     }
 
 

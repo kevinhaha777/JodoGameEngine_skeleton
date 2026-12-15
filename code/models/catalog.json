@@ -1,5 +1,5 @@
 {
-  "note": "The model system's catalog: parts (skinned meshes: bodies, outfits, hair), weapons (rigid, held in a socket of sockets.json) and characters (parts plus a weapon per socket; `hide_covered`: the first part is the body, and its skin under the later parts is removed; `shapes`: shape key values, e.g. the outfits' `Size` that fits them to the Superhero bodies). Files are relative to the models folder (JODO_MODELS, else tmp/): Quaternius' CC0 packs, not kept in the repo (doc/MODELS.md). A weapon's `grip` is the point the hand closes on, `forward` the way its length points and `up` the way its edge or top points, all in its own file's units and axes after `scale`; `carry`: other `forward` and `up` for the carry sockets (a gun on the back hangs by its barrel, not its handle).",
+  "note": "The model system's catalog: parts (skinned meshes: bodies, outfits, hair), weapons (rigid, held in a socket of sockets.json) and characters (parts plus a weapon per socket; `hide_covered`: the first part is the body, and its skin under the later parts is removed; `shapes`: shape key values, e.g. the outfits' `Size` that fits them to the Superhero bodies). Files are relative to the models folder (JODO_MODELS, else tmp/): Quaternius' CC0 packs, not kept in the repo (doc/MODELS.md). A weapon's `grip` is the point the hand closes on, `forward` the way its length points and `up` the way its edge or top points, all in its own file's units and axes after `scale`; `carry`: other `forward` and `up` for the carry sockets (a gun on the back hangs by its barrel, not its handle); `sockets`: where it is built alone for an engine to hold (doc/MODELS.md, Parts to swap); `stance`: how a body holding it in the right hand moves (an engine's clips for `pistol`, `sword`).",
   "parts": {
     "ranger_m":      {"file": "outfits/Modular Character Outfits - Fantasy[Standard]/Exports/glTF (Godot-Unreal)/Outfits/Male_Ranger.gltf"},
     "ranger_f":      {"file": "outfits/Modular Character Outfits - Fantasy[Standard]/Exports/glTF (Godot-Unreal)/Outfits/Female_Ranger.gltf"},
@@ -18,28 +18,28 @@
     "ranger_hood_f":     {"file": "outfits/Modular Character Outfits - Fantasy[Standard]/Exports/glTF (Godot-Unreal)/Modular Parts/Female_Ranger_Head_Hood.gltf"}
   },
   "weapons": {
-    "sword_bronze":  {"file": "weapons/props/Exports/glTF/Sword_Bronze.gltf",   "scale": 1, "grip": [0, 0, -0.1],  "forward": [0, 0, 1], "up": [1, 0, 0]},
-    "axe_bronze":    {"file": "weapons/props/Exports/glTF/Axe_Bronze.gltf",     "scale": 1, "grip": [0, 0, -0.25], "forward": [0, 0, 1], "up": [-1, 0, 0]},
-    "pickaxe_bronze":{"file": "weapons/props/Exports/glTF/Pickaxe_Bronze.gltf", "scale": 1, "grip": [0, 0, -0.35], "forward": [0, 0, 1], "up": [1, 0, 0]},
+    "sword_bronze":  {"file": "weapons/props/Exports/glTF/Sword_Bronze.gltf",   "scale": 1, "grip": [0, 0, -0.1],  "forward": [0, 0, 1], "up": [1, 0, 0], "stance": "sword"},
+    "axe_bronze":    {"file": "weapons/props/Exports/glTF/Axe_Bronze.gltf",     "scale": 1, "grip": [0, 0, -0.25], "forward": [0, 0, 1], "up": [-1, 0, 0], "stance": "sword"},
+    "pickaxe_bronze":{"file": "weapons/props/Exports/glTF/Pickaxe_Bronze.gltf", "scale": 1, "grip": [0, 0, -0.35], "forward": [0, 0, 1], "up": [1, 0, 0], "stance": "sword"},
     "shield_wooden": {"file": "weapons/props/Exports/glTF/Shield_Wooden.gltf",  "scale": 1, "grip": [0, 0, 0],     "forward": [0, -1, 0], "up": [0, 0, 1]},
-    "sword":         {"file": "weapons/medieval/Medieval Weapons Pack by @Quaternius/FBX/Sword.fbx",        "scale": 0.2, "grip": [0, 0, -0.4], "forward": [0, 0, 1], "up": [1, 0, 0]},
-    "axe":           {"file": "weapons/medieval/Medieval Weapons Pack by @Quaternius/FBX/Axe.fbx",          "scale": 0.2, "grip": [0, 0, -1.0], "forward": [0, 0, 1], "up": [1, 0, 0]},
-    "dagger":        {"file": "weapons/medieval/Medieval Weapons Pack by @Quaternius/FBX/Dagger.fbx",       "scale": 0.2, "grip": [0, 0, -0.3], "forward": [0, 0, 1], "up": [1, 0, 0]},
+    "sword":         {"file": "weapons/medieval/Medieval Weapons Pack by @Quaternius/FBX/Sword.fbx",        "scale": 0.2, "grip": [0, 0, -0.4], "forward": [0, 0, 1], "up": [1, 0, 0], "stance": "sword"},
+    "axe":           {"file": "weapons/medieval/Medieval Weapons Pack by @Quaternius/FBX/Axe.fbx",          "scale": 0.2, "grip": [0, 0, -1.0], "forward": [0, 0, 1], "up": [1, 0, 0], "stance": "sword"},
+    "dagger":        {"file": "weapons/medieval/Medieval Weapons Pack by @Quaternius/FBX/Dagger.fbx",       "scale": 0.2, "grip": [0, 0, -0.3], "forward": [0, 0, 1], "up": [1, 0, 0], "stance": "sword"},
     "shield_round":  {"file": "weapons/medieval/Medieval Weapons Pack by @Quaternius/FBX/Shield_Round.fbx", "scale": 0.25, "grip": [0, 0, 0],  "forward": [0, -1, 0], "up": [0, 0, 1]},
-    "pistol":       {"file": "guns/quaternius/Ultimate Gun Pack - July 2019/FBX/Pistol_1.fbx", "scale": 0.12, "grip": [-0.05, 0, 0], "forward": [0, 0, 1], "up": [0, -1, 0], "carry": {"forward": [1, 0, 0], "up": [0, 0, 1]}, "sockets": ["grip_r", "grip_l", "hip_l"]},
-    "revolver":     {"file": "guns/quaternius/Ultimate Gun Pack - July 2019/FBX/Revolver_1.fbx", "scale": 0.14, "grip": [0, 0, 0], "forward": [0, 0, 1], "up": [0, -1, 0], "carry": {"forward": [1, 0, 0], "up": [0, 0, 1]}, "sockets": ["grip_r", "grip_l", "hip_l"]},
-    "smg":          {"file": "guns/quaternius/Ultimate Gun Pack - July 2019/FBX/SubmachineGun_1.fbx", "scale": 0.2, "grip": [0, 0, 0], "forward": [0, 0, 1], "up": [0, -1, 0], "carry": {"forward": [1, 0, 0], "up": [0, 0, 1]}, "sockets": ["grip_r", "grip_l", "back"]},
-    "rifle":        {"file": "guns/quaternius/Ultimate Gun Pack - July 2019/FBX/AssaultRifle_1.fbx", "scale": 0.3, "grip": [0.05, 0, -0.05], "forward": [0, 0, 1], "up": [0, -1, 0], "carry": {"forward": [1, 0, 0], "up": [0, 0, 1]}, "sockets": ["grip_r", "back"]},
-    "shotgun":      {"file": "guns/quaternius/Ultimate Gun Pack - July 2019/FBX/Shotgun_1.fbx", "scale": 0.19, "grip": [0.04, 0, -0.16], "forward": [0, 0, 1], "up": [0, -1, 0], "carry": {"forward": [1, 0, 0], "up": [0, 0, 1]}, "sockets": ["grip_r", "back"]},
-    "sniper":       {"file": "guns/quaternius/Ultimate Gun Pack - July 2019/FBX/SniperRifle_1.fbx", "scale": 0.165, "grip": [-0.17, 0, -0.29], "forward": [0, 0, 1], "up": [0, -1, 0], "carry": {"forward": [1, 0, 0], "up": [0, 0, 1]}, "sockets": ["grip_r", "back"]}
+    "pistol":       {"file": "guns/quaternius/Ultimate Gun Pack - July 2019/FBX/Pistol_1.fbx", "scale": 0.12, "grip": [-0.05, 0, 0], "forward": [0, 0, 1], "up": [0, -1, 0], "carry": {"forward": [1, 0, 0], "up": [0, 0, 1]}, "sockets": ["grip_r", "grip_l", "hip_l"], "stance": "pistol"},
+    "revolver":     {"file": "guns/quaternius/Ultimate Gun Pack - July 2019/FBX/Revolver_1.fbx", "scale": 0.14, "grip": [0, 0, 0], "forward": [0, 0, 1], "up": [0, -1, 0], "carry": {"forward": [1, 0, 0], "up": [0, 0, 1]}, "sockets": ["grip_r", "grip_l", "hip_l"], "stance": "pistol"},
+    "smg":          {"file": "guns/quaternius/Ultimate Gun Pack - July 2019/FBX/SubmachineGun_1.fbx", "scale": 0.2, "grip": [0, 0, 0], "forward": [0, 0, 1], "up": [0, -1, 0], "carry": {"forward": [1, 0, 0], "up": [0, 0, 1]}, "sockets": ["grip_r", "grip_l", "back"], "stance": "pistol"},
+    "rifle":        {"file": "guns/quaternius/Ultimate Gun Pack - July 2019/FBX/AssaultRifle_1.fbx", "scale": 0.3, "grip": [0.05, 0, -0.05], "forward": [0, 0, 1], "up": [0, -1, 0], "carry": {"forward": [1, 0, 0], "up": [0, 0, 1]}, "sockets": ["grip_r", "back"], "stance": "pistol"},
+    "shotgun":      {"file": "guns/quaternius/Ultimate Gun Pack - July 2019/FBX/Shotgun_1.fbx", "scale": 0.19, "grip": [0.04, 0, -0.16], "forward": [0, 0, 1], "up": [0, -1, 0], "carry": {"forward": [1, 0, 0], "up": [0, 0, 1]}, "sockets": ["grip_r", "back"], "stance": "pistol"},
+    "sniper":       {"file": "guns/quaternius/Ultimate Gun Pack - July 2019/FBX/SniperRifle_1.fbx", "scale": 0.165, "grip": [-0.17, 0, -0.29], "forward": [0, 0, 1], "up": [0, -1, 0], "carry": {"forward": [1, 0, 0], "up": [0, 0, 1]}, "sockets": ["grip_r", "back"], "stance": "pistol"}
   },
   "garments": {
-    "note": "Each built alone on our skeleton, for an engine to layer: a body, and what goes over it. The outfits' `Size` fits them to the Superhero body, as in the characters.",
+    "note": "Each built alone on our skeleton, for an engine to layer: a body, and what goes over it. The outfits' `Size` fits them to the Superhero body, as in the characters. `slot`: where an editor offers it (`body` for a body); `covers`: the body limbs it hides whole; `fits`: the base parts (a body's first part) it is made for, none for any body. A male set is more entries like these, with `fits` [\"superhero_m\"].",
     "f_body":     {"parts": ["superhero_f"], "slot": "body"},
-    "f_shirt":    {"parts": ["peasant_body_f", "peasant_arms_f"], "shapes": {"Size": 1}, "slot": "top", "covers": ["torso", "arm_l", "arm_r"]},
-    "f_trousers": {"parts": ["peasant_legs_f", "peasant_feet_f"], "shapes": {"Size": 1}, "slot": "legs", "covers": ["leg_l", "leg_r"]},
-    "f_vest":     {"parts": ["ranger_body_f", "ranger_belts_f", "ranger_pauldrons_f"], "shapes": {"Size": 1}, "slot": "armor", "covers": ["torso"]},
-    "f_hood":     {"parts": ["ranger_hood_f"], "slot": "head", "covers": []}
+    "f_shirt":    {"parts": ["peasant_body_f", "peasant_arms_f"], "shapes": {"Size": 1}, "slot": "top", "covers": ["torso", "arm_l", "arm_r"], "fits": ["superhero_f"]},
+    "f_trousers": {"parts": ["peasant_legs_f", "peasant_feet_f"], "shapes": {"Size": 1}, "slot": "legs", "covers": ["leg_l", "leg_r"], "fits": ["superhero_f"]},
+    "f_vest":     {"parts": ["ranger_body_f", "ranger_belts_f", "ranger_pauldrons_f"], "shapes": {"Size": 1}, "slot": "armor", "covers": ["torso"], "fits": ["superhero_f"]},
+    "f_hood":     {"parts": ["ranger_hood_f"], "slot": "head", "covers": [], "fits": ["superhero_f"]}
   },
   "bodies": {
     "note": "Characters with nothing in their hands, for an engine to dress and arm (doc/MODELS.md, Parts to swap).",

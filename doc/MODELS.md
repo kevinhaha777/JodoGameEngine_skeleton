@@ -54,14 +54,17 @@ Besides the characters, `./build.sh --models` builds every part alone, for an en
 character editor, `--edit`):
 - `bodies` in the catalog: the characters with nothing in their hands (`b_ranger_m`, `b_peasant_f`, …), and the
   garments' `f_body`.
-- `garments`: each with its `slot` (`top`, `legs`, `armor`, `head`) and the body limbs it `covers` whole (the
-  engine does not draw the body there; a hood covers none, its face shows).
+- `garments`: each with its `slot` (`top`, `legs`, `armor`, `head`), the body limbs it `covers` whole (the
+  engine does not draw the body there; a hood covers none, its face shows) and the bodies it `fits`: the base
+  parts (a body's first part) it is made for, none for any. A male set is only more catalog entries: its parts,
+  then garments with `"fits": ["superhero_m"]`; an editor then offers them on the male bodies only.
 - `held`: every weapon in each socket of its `sockets` (default: a shield in `shield_l`, the rest in `grip_r`), as
   `w_<weapon>_<socket>.glb`: the weapon placed at rest as in a character, then made a skinned mesh with every vertex
-  on the socket's bone, so it is a model of its own that moves with that bone.
+  on the socket's bone, so it is a model of its own that moves with that bone. A weapon's `stance` (`pistol`,
+  `sword`) says how a body holding it in the right hand moves.
 
 `code/manifest.py` then writes `build_linux/models/index.json`: the bodies, garments (slot, covers), held weapons
-(weapon, socket) and characters that were built. All are on our skeleton (`same`), so an engine draws a body, its
+(weapon, socket, stance), characters that were built, and `bases` (each body's first part, for `fits`). All are on our skeleton (`same`), so an engine draws a body, its
 garments and its weapons with the same clip.
 
 ## A weapon in an engine
