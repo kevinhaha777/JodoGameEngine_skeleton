@@ -8,7 +8,7 @@
   skeleton, `./build.sh <UAL .glb>` must still say `same` and `play the same`.
 - [doc/MODELS.md](doc/MODELS.md) for the model system (code/models/*.json, code/assemble.py): characters must stay
   `same` as the skeleton after `./build.sh --models`; check holds by eye with `./run.sh preview`. A mod body
-  (Fallout 4) keeps the mod's size: our skeleton made its size part by part (`--sized`: same bones, lengths aside),
+  (Fallout 4) keeps the mod's size: our skeleton made its size part by part (`--sized`: same bones and turns, joints where the mod has them),
   and its characters `same` as that; without a mod, our size.
 - Weapons and props are low-poly; only characters need good models.
 - Quaternius' files are not kept here: put them in `tmp/` (ignored), or point JODO_MODELS at them.

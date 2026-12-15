@@ -6,8 +6,9 @@ Plain Python (no bpy). Exit 1 when names or parents differ, or a transform is of
 
 --part: OURS is a part of THEIRS (first-person arms of the whole body): bones only theirs, and bones only ours
 (added at the ends, such as `camera`), are listed but allowed; the bones in both must match.
---sized: OURS is THEIRS made another size (a mod's body: the same bones, each as long as the mod's): bone lengths
-may differ, but each bone must point the same way and turn the same, so the same clips play on it.
+--sized: OURS is THEIRS made another size and shape (a mod's body: the same bones, its joints where the mod has
+them): where the joints are may differ, but each bone must turn the same and scale the same, so the same clips
+play on it (an engine plays them from the model's own rest places).
 """
 import argparse
 import json
@@ -77,10 +78,7 @@ def main():
     both = sorted(set(o) & set(t))
     parents = [n for n in both if o[n]["parent"] != t[n]["parent"]]
     if a.sized:
-        moved = [(math.degrees(math.acos(max(-1.0, min(1.0, sum(x * y for x, y in zip(o[n]["t"], t[n]["t"])) /
-                                                       (math.hypot(*o[n]["t"]) * math.hypot(*t[n]["t"])))))), n)
-                 if math.hypot(*o[n]["t"]) > 1e-6 and math.hypot(*t[n]["t"]) > 1e-6
-                 else (abs(math.hypot(*o[n]["t"]) - math.hypot(*t[n]["t"])) * 1000, n) for n in both]
+        moved = []
     else:
         moved = [(math.dist(o[n]["t"], t[n]["t"]), n) for n in both]
     turned = [(angle(o[n]["r"], t[n]["r"]), n) for n in both]
@@ -94,8 +92,7 @@ def main():
     for n in parents:
         print("parent of %s: ours %s, theirs %s" % (n, o[n]["parent"], t[n]["parent"]))
     bad = 0
-    for what, rows, tol, unit in (("direction" if a.sized else "translation", moved, a.deg if a.sized else a.tol,
-                                   "deg" if a.sized else "m"), ("rotation", turned, a.deg, "deg"),
+    for what, rows, tol, unit in ((("translation", moved, a.tol, "m"),) if not a.sized else ()) + (("rotation", turned, a.deg, "deg"),
                                   ("scale", scaled, a.tol, "")):
         worst = max(rows) if rows else (0, "-")
         off = [r for r in rows if r[0] > tol]
@@ -104,7 +101,7 @@ def main():
         for d, n in sorted(off, reverse=True)[:10]:
             print("  %s off by %.5f %s" % (n, d, unit))
     ok = not (parents or bad) and (a.part or not (missing or extra))
-    print(("bones as an engine sees them (lengths aside): " if a.sized else "rest pose as an engine sees it: ")
+    print(("bones as an engine sees them (joint places aside): " if a.sized else "rest pose as an engine sees it: ")
           + ("same" if ok else "DIFFERS"))
     sys.exit(0 if ok else 1)
 

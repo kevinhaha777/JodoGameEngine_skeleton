@@ -25,6 +25,7 @@ TEXTURE_SIZE = 2048
 
 
 METRE = None  # FO4 units a metre, from fo4.json's `metre`
+PLACE = ()  # fo4.json's `place`: joints put where the mod body has them (size_skeleton)
 TORSO = None  # fo4.json's `torso`: our bones scaled as one part when our skeleton is made a body's size
 SKELETONS = None  # where a body's skeleton is written (beside ours)
 
@@ -57,6 +58,9 @@ def full_map(bones):
             r = {"from": [mirror(n) for n in m["from"]]}
             if "aim" in m:
                 r["aim"] = mirror(m["aim"])
+            for k in ("with", "at"):
+                if k in m:
+                    r[k] = m[k] if isinstance(m[k], str) else [w[:-2] + "_r" if w.endswith("_l") else w for w in m[k]]
             out.setdefault(ours[:-2] + "_r", r)
     return out
 
@@ -142,43 +146,57 @@ def rotation_between(a, b):
     return a.rotation_difference(b).to_matrix()
 
 
-def size_skeleton(ours, bones, torso, fo4):
-    """Our skeleton made the mod body's size, part by part: each bone still points and turns as ours, so the
-    same clips play on it, but is as long as the body's. The torso (`torso`: the bones between the pelvis and the
-    neck, which FO4 splits otherwise) is one part, scaled whole to the body's pelvis-to-neck height; every other
-    bone FO4 has is as long as FO4's; the rest (finger tips, toes' ends) as their parent is scaled. The pelvis is
-    at the body's height. `fo4`: our bone -> its FO4 joint, in our space, at the mod's size."""
+def size_skeleton(ours, bones, torso, fo4, place=()):
+    """Our skeleton made the mod body's size, part by part: each bone still turns as ours, so the same clips
+    play on it, but is as long as the body's. The torso (`torso`: the bones between the pelvis and the neck, which
+    FO4 splits otherwise) is one part, scaled whole to the body's pelvis-to-neck height; every other bone FO4 has
+    is as long as FO4's; the rest (finger tips, toes' ends) as their parent is scaled. The pelvis is at the
+    body's height. The joints in `place` (where a limb leaves the torso: shoulders, neck, hips) are where the
+    body has them, moved as the torso is (by the hips' middle), so the limb turns where its mesh does.
+    `fo4`: our bone -> its FO4 joint, in our space, at the mod's size."""
     rest = {b.name: (b.head_local.copy(), b.tail_local.copy()) for b in ours.data.bones}
     top = rest["neck_01"][0] - rest["pelvis"][0]
     t_scale = (fo4["neck_01"] - fo4["pelvis"]).length / top.length
-    head, scale = {}, {}
     order = sorted(ours.data.bones, key=lambda b: len(b.parent_recursive))
-    for b in order:
-        h, _ = rest[b.name]
-        p = b.parent.name if b.parent else None
-        if p is None:
-            head[b.name], scale[b.name] = h.copy(), 1.0
-            continue
-        off = h - rest[p][0]
-        if b.name == "pelvis":
-            head[b.name] = head[p] + off * (fo4["pelvis"].z - head[p].z) / off.z
-        elif b.name in torso:
-            head[b.name] = head[p] + off * t_scale
-        elif b.name in fo4 and p in fo4 and off.length > 1e-6:
-            head[b.name] = head[p] + off.normalized() * (fo4[b.name] - fo4[p]).length
-        else:
-            head[b.name] = head[p] + off * scale[p]
-        # how this bone's own length scales: its aimed child's, else its parent's
-        aim = bones.get(b.name, {}).get("aim")
-        kid = next((c.name for c in b.children if aim and aim in bones.get(c.name, {}).get("from", [])), None)
-        if b.name in torso or b.name == "pelvis":
-            scale[b.name] = t_scale
-        elif kid and kid in fo4 and b.name in fo4:
-            scale[b.name] = (fo4[kid] - fo4[b.name]).length / (rest[kid][0] - h).length
-        else:
-            scale[b.name] = scale[p]
+
+    def heads(at):
+        head, scale = {}, {}
+        for b in order:
+            h, _ = rest[b.name]
+            p = b.parent.name if b.parent else None
+            if p is None:
+                head[b.name], scale[b.name] = h.copy(), 1.0
+                continue
+            off = h - rest[p][0]
+            if b.name in at:
+                head[b.name] = at[b.name]
+            elif b.name == "pelvis":
+                head[b.name] = head[p] + off * (fo4["pelvis"].z - head[p].z) / off.z
+            elif b.name in torso:
+                head[b.name] = head[p] + off * t_scale
+            elif b.name in fo4 and p in fo4 and off.length > 1e-6:
+                head[b.name] = head[p] + off.normalized() * (fo4[b.name] - fo4[p]).length
+            else:
+                head[b.name] = head[p] + off * scale[p]
+            # how this bone's own length scales: its aimed child's, else its parent's
+            aim = bones.get(b.name, {}).get("aim")
+            kid = next((c.name for c in b.children if aim and aim in bones.get(c.name, {}).get("from", [])), None)
+            if b.name in torso or b.name == "pelvis":
+                scale[b.name] = t_scale
+            elif kid and kid in fo4 and b.name in fo4:
+                scale[b.name] = (fo4[kid] - fo4[b.name]).length / (rest[kid][0] - h).length
+            else:
+                scale[b.name] = scale[p]
+        return head, scale
+
+    head, scale = heads({})
+    if place:
+        hips = (head["thigh_l"] + head["thigh_r"]) / 2 - (fo4["thigh_l"] + fo4["thigh_r"]) / 2
+        head, scale = heads({b: fo4[b] + hips for b in place if b in fo4})
     bpy.context.view_layer.objects.active = ours
     bpy.ops.object.mode_set(mode="EDIT")
+    for e in ours.data.edit_bones:
+        e.use_connect = False
     for e in ours.data.edit_bones:
         h, t = rest[e.name]
         roll = e.roll
@@ -196,7 +214,7 @@ def read_shapes(spec, src):
             if sh.get("only") and s["name"] not in sh["only"]:
                 continue
             if sh.get("face"):
-                s = dict(s, positions=save_face(s, src))
+                s = dict(s, positions=save_face(s, src, sh["face"]))
             out.append((s, sh))
     return out
 
@@ -205,29 +223,34 @@ FACE = None  # fo4.json's `face`: where the player's face is read from (fo4_face
 _face_cache = {}
 
 
-def save_face(shape, src):
-    """The head shape's vertices with the face of the user's latest save (code/fo4_face.py)."""
-    if "faced" not in _face_cache:
+def save_face(shape, src, part):
+    """A head part's vertices with the face of the user's latest save (code/fo4_face.py): `part` names its chargen
+    `tri` and its `facebones` shape (the same vertices, weighted to the face bones)."""
+    if "save" not in _face_cache:
         save = fo4_face.latest_save(FACE["saves"])
         if not save:
             print("no save in %s: the head as it is" % ", ".join(FACE["saves"]))
-            _face_cache["faced"] = None
+            _face_cache["save"] = None
         else:
             face, _ = fo4_face.read_save(save)
             names = fo4_face.morph_names(src.data(FACE["race"]))
-            tri, _ = fo4_face.read_tri(src.data(FACE["tri"]))
-            fb = nif.Nif(FACE["facebones"], src.data(FACE["facebones"])).shapes()[0]
             skel = nif.Nif(FACE["skeleton"], src.data(FACE["skeleton"])).nodes()
             regions = json.loads(src.data(FACE["regions"]).decode("utf-8"))
             offsets = fo4_face.bone_offsets(regions, face["regions"])
             morphs = {names[k]: v for k, v in face["morphs"].items() if k in names}
-            print("face from %s: morphs %s, %d regions moving %d face bones" % (
-                os.path.basename(save), morphs, len(face["regions"]), len(offsets)))
-            _face_cache["faced"] = (morphs, tri, fb, skel, offsets)
-    f = _face_cache["faced"]
-    if not f or len(shape["positions"]) != len(f[2]["positions"]):
+            print("face from %s: morphs %s, %d regions moving %d face bones, %d tint layers" % (
+                os.path.basename(save), morphs, len(face["regions"]), len(offsets), len(face["tints"])))
+            _face_cache["save"] = (morphs, skel, offsets)
+            _face_cache["tints"] = face["tints"]
+    if not _face_cache["save"]:
         return shape["positions"]
-    return fo4_face.deform(shape["positions"], *f)
+    morphs, skel, offsets = _face_cache["save"]
+    tri = fo4_face.read_tri(src.data(part["tri"]))[0] if part.get("tri") else {}
+    fb = nif.Nif(part["facebones"], src.data(part["facebones"])).shapes()[0]
+    if len(shape["positions"]) != len(fb["positions"]):
+        print("%s: %d vertices, its facebones %d: as it is" % (shape["name"], len(shape["positions"]), len(fb["positions"])))
+        return shape["positions"]
+    return fo4_face.deform(shape["positions"], morphs, tri, fb, skel, offsets)
 
 
 def build(mid, spec, bones, ours, src, models):
@@ -251,7 +274,7 @@ def build(mid, spec, bones, ours, src, models):
     if TORSO is not None:
         fo4 = {b: to_ours(heads[first]) for b, m in bones.items()
                for first in [next((n for n in m["from"] if n in heads), None)] if first}
-        t = size_skeleton(ours, bones, TORSO, fo4)
+        t = size_skeleton(ours, bones, TORSO, fo4, PLACE)
         if spec.get("skeleton"):
             save_skeleton(ours, spec["skeleton"])
             print("%s: skeleton %s, torso x%.3f" % (mid, spec["skeleton"], t))
@@ -343,7 +366,8 @@ def build(mid, spec, bones, ours, src, models):
                 obj.vertex_groups[o].add([i], wt, "REPLACE")
         obj.parent = ours
         obj.modifiers.new("Armature", "ARMATURE").object = ours
-        obj.data.materials.append(material(s["name"], src.path(sh["texture"]), sh.get("tint"), sh.get("alpha", False)) if sh.get("texture") else None)
+        obj.data.materials.append(material(s["name"], src.path(sh["texture"]), sh.get("tint"), sh.get("alpha", False),
+                                                tint_layers(src) if sh.get("tints") else ()) if sh.get("texture") else None)
         objs.append(obj)
     return objs
 
@@ -378,7 +402,50 @@ def fit_over(objs, body_glb, gap):
     return moved
 
 
-def material(name, path, tint=None, alpha=False):
+def tint_layers(src):
+    """The save's tint layers as the face texture takes them: [(texture path, colour or None, value)], the colour
+    None for a detail that has its own (brows, moles, freckles). Skin tone is the shape's own tint."""
+    if not FACE or not _face_cache.get("tints"):
+        return []
+    opts = fo4_face.tint_options(src.data(FACE["tint_race"]))
+    out = []
+    for idx, col, val in _face_cache["tints"]:
+        texs, kind = opts.get(idx, ([], None))
+        if not texs or not texs[0] or "skintone" in texs[0].lower():
+            continue
+        name = "game:textures/" + texs[0].replace("\\", "/").lower()
+        if not src.find(name):
+            print("tint %s: not found" % name)
+            continue
+        path = src.path(name)
+        rgb = None if col == 0xFFFFFFFF or kind == 2 else [(col >> k & 255) / 255 for k in (0, 8, 16)]
+        out.append((path, rgb, val))
+    return out
+
+
+def paint(px, size, layers):
+    """The face's pixels (rows of RGBA) with the tint layers painted over, as the game does: a mask lerps to its
+    colour by mask x value; a detail lerps to its own colour by its alpha x value."""
+    import numpy as np
+
+    for path, rgb, val in layers:
+        img = bpy.data.images.load(path)
+        if tuple(img.size) != tuple(size):
+            img.scale(*size)
+        t = np.empty(len(img.pixels), dtype=np.float32)
+        img.pixels.foreach_get(t)
+        t = t.reshape(-1, 4)
+        bpy.data.images.remove(img)
+        if rgb is None:
+            a = t[:, 3:4] * val
+            px[:, :3] = px[:, :3] * (1 - a) + t[:, :3] * a
+        else:
+            a = t[:, 0:1] * val
+            px[:, :3] = px[:, :3] * (1 - a) + np.array(rgb, dtype=np.float32) * a
+    return px
+
+
+def material(name, path, tint=None, alpha=False, layers=()):
     """A material showing the texture; `tint` multiplies its colour (FO4 tints skin and hair in the game);
     `alpha`: the texture's alpha cuts the surface out (hair)."""
     import numpy as np
@@ -389,11 +456,14 @@ def material(name, path, tint=None, alpha=False):
     img = bpy.data.images.load(path)
     if max(img.size) > TEXTURE_SIZE:
         img.scale(TEXTURE_SIZE, TEXTURE_SIZE)
-    if tint:
+    if tint or layers:
         px = np.empty(len(img.pixels), dtype=np.float32)
         img.pixels.foreach_get(px)
         px = px.reshape(-1, 4)
-        px[:, :3] = np.clip(px[:, :3] * np.array(tint, dtype=np.float32), 0, 1)
+        if tint:
+            px[:, :3] = np.clip(px[:, :3] * np.array(tint, dtype=np.float32), 0, 1)
+        if layers:
+            px = paint(px, img.size, layers)
         if not alpha:
             px[:, 3] = 1.0
         img.pixels.foreach_set(px.ravel())
@@ -415,9 +485,10 @@ def main():
     with open(cfg_path, encoding="utf-8") as f:
         cfg = json.load(f)
     bones = full_map(cfg["bones"])
-    global METRE, TORSO, SKELETONS, FACE
+    global METRE, TORSO, SKELETONS, FACE, PLACE
     METRE = cfg.get("metre")
     FACE = cfg.get("face")
+    PLACE = cfg.get("place", [])
     TORSO = cfg.get("torso")
     SKELETONS = os.path.dirname(os.path.abspath(skeleton))
     os.makedirs(out_dir, exist_ok=True)

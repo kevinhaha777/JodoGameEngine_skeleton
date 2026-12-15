@@ -91,7 +91,10 @@ what is not there. These files are the mods' and the game's: for the user's own 
   so the same clips play on it, but is as long as the body's. The torso (`torso`: spine to neck and the clavicles,
   which FO4 splits otherwise) is one part, scaled whole to the body's pelvis-to-neck height; every other bone FO4
   has (arms, legs, hands, fingers, neck, head) is as long as FO4's. `./build.sh` checks it with
-  `compare_gltf.py --sized` against ours: the same bones, each pointing and turning the same, lengths aside.
+  `compare_gltf.py --sized` against ours: the same bones, each turning the same; where the joints are may differ.
+  The joints where a limb leaves the torso (fo4.json's `place`: shoulders, neck, hips) are where the body has them,
+  so a limb turns where its mesh does; the clavicles' mesh stays with the torso. The engine plays clips from each
+  model's own rest places (`anim::on_rig`'s `rest`), so the same clips play.
 - `bones` maps each of our bones to the FO4 bones whose weights it takes (twist, fat, breast, finger and the KS
   hairs' cloth bones included) and the FO4 bone it points at (`aim`). The FO4 bind pose (A-pose, facing +Y) is
   turned to ours: each limb part is moved to its joint and turned to point as ours; the torso moves whole, not

@@ -1,5 +1,5 @@
 {
- "note": "Fallout 4 models brought onto our skeleton by code/import_fo4.py, from mods the user has (none is kept here): `models` are built into the models folder as fo4/<id>.glb, from shapes in .nif files (paths under JODO_MODS, default the folder this repo is in, or `game:PATH`, found as the game finds it in its Data folder, the first of `game` that exists or JODO_FO4: a loose file, else in the mods' archives, else the game's), so it is what the game shows: the body BodySlide built, the face mod's head, each with its diffuse texture (.dds). `bones`: for each of our bones, the FO4 bones whose weights go to it (the first is where it is); `aim`: the FO4 bone it points at (its child), for turning the FO4 pose (A-pose, facing +Y, game units) to ours (T-pose, facing -Y, metres); a bone with no aim turns as its parent. The whole is scaled so the pelvis is at our pelvis's height. A shape's `tint` multiplies its texture's colour (the game tints skin); `floor`: false for shapes that do not reach the floor. A garment's `on`: the body it is placed as (its joints and floor). A shape's `only`: the shapes of the file to take, by name (the game's underwear file also holds a body). A garment's `fit_over`: the body (built before it) it is pushed out over where it would sink in, by `gap` metres. A shape's `alpha`: the texture's alpha cuts it (hair). KS hairs' cloth bones go with the head. `metre`: FO4 units a metre (70): models keep the mod's own size; without it they are scaled so the pelvis is at ours. `torso`: with `metre`, our skeleton is made the body's size part by part (these bones as one part, pelvis to neck; every other bone FO4 has as long as FO4's), and the body is placed on it; a body's `skeleton` names that skeleton, written beside ours for its characters (catalog `skeleton`). A bone's `with`: it moves as that bone (the torso moves whole, so the breasts keep their shape). A bone's `at`: it is moved as the middle of those bones is (the pelvis, and the torso with it, by the hip joints: our pelvis bone is further back than FO4's). `face`: the head shape with `face` takes the face of the user's latest save (code/fo4_face.py): the race's morph presets (`race`) from the chargen `tri`, and the face regions (`regions`) moving the face bones (`skeleton`), the head following them by its `facebones` weights.",
+ "note": "Fallout 4 models brought onto our skeleton by code/import_fo4.py, from mods the user has (none is kept here): `models` are built into the models folder as fo4/<id>.glb, from shapes in .nif files (paths under JODO_MODS, default the folder this repo is in, or `game:PATH`, found as the game finds it in its Data folder, the first of `game` that exists or JODO_FO4: a loose file, else in the mods' archives, else the game's), so it is what the game shows: the body BodySlide built, the face mod's head, each with its diffuse texture (.dds). `bones`: for each of our bones, the FO4 bones whose weights go to it (the first is where it is); `aim`: the FO4 bone it points at (its child), for turning the FO4 pose (A-pose, facing +Y, game units) to ours (T-pose, facing -Y, metres); a bone with no aim turns as its parent. The whole is scaled so the pelvis is at our pelvis's height. A shape's `tint` multiplies its texture's colour (the game tints skin); `floor`: false for shapes that do not reach the floor. A garment's `on`: the body it is placed as (its joints and floor). A shape's `only`: the shapes of the file to take, by name (the game's underwear file also holds a body). A garment's `fit_over`: the body (built before it) it is pushed out over where it would sink in, by `gap` metres. A shape's `alpha`: the texture's alpha cuts it (hair). KS hairs' cloth bones go with the head. `metre`: FO4 units a metre (70): models keep the mod's own size; without it they are scaled so the pelvis is at ours. `torso`: with `metre`, our skeleton is made the body's size part by part (these bones as one part, pelvis to neck; every other bone FO4 has as long as FO4's), and the body is placed on it; a body's `skeleton` names that skeleton, written beside ours for its characters (catalog `skeleton`). A bone's `with`: it moves as that bone (the torso moves whole, so the breasts keep their shape). A bone's `at`: it is moved as the middle of those bones is (the pelvis, and the torso with it, by the hip joints: our pelvis bone is further back than FO4's). `face`: a head part with `face` (its chargen `tri` and its `facebones` shape) takes the face of the user's latest save (code/fo4_face.py): the race's morph presets (`race`) from its chargen .tri, and the face regions (`regions`) moving the face bones (`skeleton`) , each part following them by its facebones weights. `tints` on the head paints the save's tint layers (brows, lips, blush, liner, freckles) on its texture, as the race in `tint_race` (the last plugin to change HumanRace) lists them. `place`: the joints where a limb leaves the torso, put where the body has them (moved as the torso is), each still turned as ours; the clavicles' mesh stays with the torso, so the shoulders are the body's.",
  "metre": 70,
  "bones": {
   "pelvis": {
@@ -78,7 +78,8 @@
     "LArm_Collarbone",
     "LArm_ShoulderFat_skin"
    ],
-   "aim": "LArm_UpperArm_skin"
+   "aim": "LArm_UpperArm_skin",
+   "with": "pelvis"
   },
   "upperarm_l": {
    "from": [
@@ -249,7 +250,11 @@
       1.65
      ],
      "floor": false,
-     "face": true
+     "face": {
+      "tri": "game:meshes/actors/character/characterassets/hipolyfaces/basefemaleheadchargen.tri",
+      "facebones": "game:meshes/actors/character/characterassets/hipolyfaces/seamlesshipoly/basefemalehead_facebones.nif"
+     },
+     "tints": true
     },
     {
      "file": "game:meshes/actors/character/characterassets/hipolyfaces/seamlesshipoly/faceparts/femaleheadrear.nif",
@@ -259,18 +264,29 @@
       1.75,
       1.65
      ],
-     "floor": false
+     "floor": false,
+     "face": {
+      "facebones": "game:meshes/actors/character/characterassets/hipolyfaces/seamlesshipoly/faceparts/femaleheadrear_facebones.nif"
+     }
     },
     {
      "file": "game:meshes/actors/character/characterassets/faceparts/femaleeyes.nif",
      "texture": "game:textures/actors/character/eyes/theeyesofbeauty/humaneyesrememberreflection.dds",
-     "floor": false
+     "floor": false,
+     "face": {
+      "tri": "game:meshes/actors/character/characterassets/faceparts/femaleeyeschargen.tri",
+      "facebones": "game:meshes/actors/character/characterassets/faceparts/femaleeyes_facebones.nif"
+     }
     },
     {
      "file": "game:meshes/actors/character/characterassets/faceparts/femalelashes.nif",
      "texture": "game:textures/actors/character/eyes/theeyesofbeauty/femalehumanlashesfull.dds",
      "alpha": true,
-     "floor": false
+     "floor": false,
+     "face": {
+      "tri": "game:meshes/actors/character/characterassets/faceparts/femalelasheschargen.tri",
+      "facebones": "game:meshes/actors/character/characterassets/faceparts/femalelashes_facebones.nif"
+     }
     }
    ],
    "skeleton": "fo4_cbbe"
@@ -347,9 +363,17 @@
    "~/Documents/My Games/Fallout4/Saves"
   ],
   "race": "game:Fallout4.esm",
-  "tri": "game:meshes/actors/character/characterassets/hipolyfaces/basefemaleheadchargen.tri",
-  "facebones": "game:meshes/actors/character/characterassets/hipolyfaces/seamlesshipoly/basefemalehead_facebones.nif",
   "skeleton": "game:meshes/actors/character/characterassets/skeleton_female_facebones.nif",
-  "regions": "game:meshes/actors/character/characterassets/humanracefacialboneregionsfemale.txt"
- }
+  "regions": "game:meshes/actors/character/characterassets/humanracefacialboneregionsfemale.txt",
+  "tint_race": "game:LooksMenu Customization Compendium.esp"
+ },
+ "place": [
+  "clavicle_l",
+  "clavicle_r",
+  "upperarm_l",
+  "upperarm_r",
+  "neck_01",
+  "thigh_l",
+  "thigh_r"
+ ]
 }

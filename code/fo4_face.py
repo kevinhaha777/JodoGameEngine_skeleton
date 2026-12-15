@@ -133,8 +133,42 @@ def _face(p, named, ref_in):
             if all(0x10000 <= k_ and -2 <= v <= 2 for k_, v in pairs):
                 morphs = dict(pairs)
                 break
+    # the tint layers after the regions: a count, then (race tint index u16, colour u32 RGBA, value f32)
+    tints = []
+    end = at + 4 + n * 40
+    for t in range(end, min(end + 64, len(p) - 4)):
+        c, = struct.unpack_from("<I", p, t)
+        if 0 < c < 4000 and t + 4 + c * 10 <= len(p):
+            rows = [struct.unpack_from("<HIf", p, t + 4 + 10 * k) for k in range(c)]
+            if all(0 <= v <= 1.0001 for _, _, v in rows):
+                tints = [(i, col, v) for i, col, v in rows if v > 0]
+                break
     # head parts: a run of 3-byte references to head part records before the morphs
-    return {"regions": regions, "morphs": morphs, "head": p[:at]}
+    return {"regions": regions, "morphs": morphs, "tints": tints, "head": p[:at]}
+
+
+# ---- the race: its tint layers
+
+def tint_options(plugin, race=0x13746, female=True):
+    """The race's tint options as the plugin (the last one to change the race) has them:
+    {index: (textures, kind)}, kind the TTEF flags' first (1 a mask coloured by the save, 2 a detail with its own
+    colour)."""
+    out = {}
+    for _, fid, subs in records(plugin, {"RACE"}):
+        if fid & 0xFFFFFF != race:
+            continue
+        starts = [i for i, (st, _) in enumerate(subs) if st == "NAM0" and i + 1 < len(subs) and subs[i + 1][0] == ("FNAM" if female else "MNAM")]
+        if not starts:
+            continue
+        cur = flags = None
+        for st, v in subs[starts[-1]:]:
+            if st == "TTEF":
+                flags = struct.unpack("<H", v)[0]
+            elif st == "TETI":
+                cur = out.setdefault(struct.unpack("<HH", v)[1], ([], flags))
+            elif st == "TTET" and cur is not None:
+                cur[0].append(v.rstrip(b"\0").decode("latin1"))
+    return out
 
 
 # ---- the race: its morph presets' names
