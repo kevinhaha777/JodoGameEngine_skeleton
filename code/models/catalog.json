@@ -7,6 +7,12 @@
     "peasant_f":     {"file": "outfits/Modular Character Outfits - Fantasy[Standard]/Exports/glTF (Godot-Unreal)/Outfits/Female_Peasant.gltf"},
     "superhero_m":   {"file": "ubc/Universal Base Characters[Standard]/Base Characters/Godot - UE/Superhero_Male_FullBody.gltf"},
     "superhero_f":   {"file": "ubc/Universal Base Characters[Standard]/Base Characters/Godot - UE/Superhero_Female_FullBody.gltf"},
+    "hair_long":     {"file": "ubc/Universal Base Characters[Standard]/Hairstyles/Rigged to Head Bone/glTF (Godot -Unreal)/Hair_Long.gltf"},
+    "hair_buns":     {"file": "ubc/Universal Base Characters[Standard]/Hairstyles/Rigged to Head Bone/glTF (Godot -Unreal)/Hair_Buns.gltf"},
+    "hair_parted":   {"file": "ubc/Universal Base Characters[Standard]/Hairstyles/Rigged to Head Bone/glTF (Godot -Unreal)/Hair_SimpleParted.gltf"},
+    "hair_buzzed":   {"file": "ubc/Universal Base Characters[Standard]/Hairstyles/Rigged to Head Bone/glTF (Godot -Unreal)/Hair_Buzzed.gltf"},
+    "hair_buzzed_f": {"file": "ubc/Universal Base Characters[Standard]/Hairstyles/Rigged to Head Bone/glTF (Godot -Unreal)/Hair_BuzzedFemale.gltf"},
+    "beard":         {"file": "ubc/Universal Base Characters[Standard]/Hairstyles/Rigged to Head Bone/glTF (Godot -Unreal)/Hair_Beard.gltf"},
     "mannequin":     {"file": "ual/Universal Animation Library[Standard]/Unreal-Godot/UAL1_Standard.glb"},
     "peasant_body_f":    {"file": "outfits/Modular Character Outfits - Fantasy[Standard]/Exports/glTF (Godot-Unreal)/Modular Parts/Female_Peasant_Body.gltf"},
     "peasant_arms_f":    {"file": "outfits/Modular Character Outfits - Fantasy[Standard]/Exports/glTF (Godot-Unreal)/Modular Parts/Female_Peasant_Arms.gltf"},
@@ -16,6 +22,10 @@
     "ranger_belts_f":    {"file": "outfits/Modular Character Outfits - Fantasy[Standard]/Exports/glTF (Godot-Unreal)/Modular Parts/Female_Ranger_Body_Belts.gltf"},
     "ranger_pauldrons_f": {"file": "outfits/Modular Character Outfits - Fantasy[Standard]/Exports/glTF (Godot-Unreal)/Modular Parts/Female_Ranger_Acc_Pauldrons.gltf"},
     "ranger_hood_f":     {"file": "outfits/Modular Character Outfits - Fantasy[Standard]/Exports/glTF (Godot-Unreal)/Modular Parts/Female_Ranger_Head_Hood.gltf"}
+  },
+  "swells": {
+    "note": "Named swellings an entry's `swell` applies with a scale ({\"bust\": 1.35}): the vertices within `radius` of `at` (on our skeleton at rest, Blender space; `mirror` adds the other side) are pushed out from it, by the scale at the centre and less toward the edge, only on the front (`front`: -Y). The same swell on a body and on the garments over it keeps them fitting.",
+    "bust": {"at": [0.075, -0.07, 1.32], "radius": 0.1, "mirror": true, "front": true}
   },
   "weapons": {
     "sword_bronze":  {"file": "weapons/props/Exports/glTF/Sword_Bronze.gltf",   "scale": 1, "grip": [0, 0, -0.1],  "forward": [0, 0, 1], "up": [1, 0, 0], "stance": "sword", "fp": "sword"},
@@ -41,7 +51,16 @@
     "f_shirt":    {"parts": ["peasant_body_f", "peasant_arms_f"], "shapes": {"Size": 1}, "slot": "top", "covers": ["torso", "arm_l", "arm_r"], "fits": ["superhero_f"]},
     "f_trousers": {"parts": ["peasant_legs_f", "peasant_feet_f"], "shapes": {"Size": 1}, "slot": "legs", "covers": ["leg_l", "leg_r"], "fits": ["superhero_f"]},
     "f_vest":     {"parts": ["ranger_body_f", "ranger_belts_f", "ranger_pauldrons_f"], "shapes": {"Size": 1}, "slot": "armor", "covers": ["torso"], "fits": ["superhero_f"]},
-    "f_hood":     {"parts": ["ranger_hood_f"], "slot": "head", "covers": [], "fits": ["superhero_f"]}
+    "f_hood":     {"parts": ["ranger_hood_f"], "slot": "head", "covers": [], "fits": ["superhero_f"]},
+    "f_body_curvy":  {"parts": ["superhero_f"], "swell": {"bust": 1.7}, "slot": "body"},
+    "f_shirt_curvy": {"parts": ["peasant_body_f", "peasant_arms_f"], "shapes": {"Size": 1}, "swell": {"bust": 1.7}, "slot": "top", "covers": ["torso", "arm_l", "arm_r"], "fits": ["superhero_f"]},
+    "f_vest_curvy":  {"parts": ["ranger_body_f", "ranger_belts_f", "ranger_pauldrons_f"], "shapes": {"Size": 1}, "swell": {"bust": 1.7}, "slot": "armor", "covers": ["torso"], "fits": ["superhero_f"]},
+    "h_long":     {"parts": ["hair_long"], "slot": "hair"},
+    "h_buns":     {"parts": ["hair_buns"], "slot": "hair"},
+    "h_parted":   {"parts": ["hair_parted"], "slot": "hair"},
+    "h_buzzed":   {"parts": ["hair_buzzed"], "slot": "hair", "fits": ["superhero_m"]},
+    "h_buzzed_f": {"parts": ["hair_buzzed_f"], "slot": "hair", "fits": ["superhero_f"]},
+    "h_beard":    {"parts": ["beard"], "slot": "beard", "fits": ["superhero_m"]}
   },
   "bodies": {
     "note": "Characters with nothing in their hands, for an engine to dress and arm (doc/MODELS.md, Parts to swap).",

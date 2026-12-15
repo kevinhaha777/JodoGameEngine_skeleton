@@ -64,6 +64,13 @@ character editor, `--edit`):
   on the socket's bone, so it is a model of its own that moves with that bone. A weapon's `stance` (`pistol`,
   `sword`) says how a body holding it in the right hand moves.
 
+- Hair (`h_long`, `h_buns`, `h_parted`, `h_buzzed`, `h_buzzed_f`; slot `hair`) and a beard (`h_beard`, slot
+  `beard`): garments from Universal Base Characters' `Hairstyles/Rigged to Head Bone` files, so they move with `Head`.
+  An editor makes a row for each slot it finds.
+- `swells` in the catalog: named, scaled swellings of a body at rest, which an entry's `swell` applies
+  (`{"bust": 1.7}`): `f_body_curvy`, and `f_shirt_curvy` / `f_vest_curvy` with the same swell, so they still fit it.
+  A bigger or smaller one is a new entry, or another scale; the same swell on the garments keeps them over it.
+
 `code/manifest.py` then writes `build_linux/models/index.json`: the bodies, garments (slot, covers), held weapons
 (weapon, socket, stance), characters that were built, and `bases` (each body's first part, for `fits`). All are on our skeleton (`same`), so an engine draws a body, its
 garments and its weapons with the same clip.

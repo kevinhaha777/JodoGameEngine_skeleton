@@ -248,6 +248,33 @@ def assemble_held(hid, wid, socket_name, cat, sockets, skeleton, models, out_dir
     print("assembled %s: %s in %s, on %s" % (hid, wid, socket_name, s["bone"]))
 
 
+def swell(meshes, spec, scale):
+    """Push the vertices near spec's `at` (and its mirror) out from it: by `scale` at the centre, easing to none at
+    `radius`; with `front`, only those in front of the centre, easing in over a few centimetres. Shape keys too."""
+    centres = [Vector(spec["at"])]
+    if spec.get("mirror"):
+        centres.append(Vector((-spec["at"][0], spec["at"][1], spec["at"][2])))
+    r = spec["radius"]
+
+    def moved(p):
+        for c in centres:
+            d = (p - c).length
+            if d >= r:
+                continue
+            w = (1 - (d / r) ** 2) ** 2
+            if spec.get("front"):
+                w *= min(1.0, max(0.0, (c.y + 0.02 - p.y) / 0.05))
+            p = p + (p - c) * (scale - 1) * w
+        return p
+
+    for m in meshes:
+        mw, inv = m.matrix_world, m.matrix_world.inverted()
+        keys = m.data.shape_keys.key_blocks if m.data.shape_keys else []
+        for coords in [m.data.vertices] + [k.data for k in keys]:
+            for v in coords:
+                v.co = inv @ moved(mw @ v.co)
+
+
 def keep_arms(meshes, ours, keep):
     """First-person arms: delete the vertices that do not hang mostly (half their weight or more) on bones named
     with one of the `keep` prefixes, and the vertex groups of bones the arms skeleton lacks."""
@@ -285,6 +312,8 @@ def assemble(cid, ch, cat, sockets, skeleton, models, out_dir):
             keys = m.data.shape_keys
             if keys and name in keys.key_blocks:
                 keys.key_blocks[name].value = value
+    for name, scale in ch.get("swell", {}).items():
+        swell([m for p in parts for m in p], cat["swells"][name], scale)
     bpy.context.view_layer.update()
     if ch.get("hide_covered") and len(parts) > 1:
         gone = hide_covered(parts[0], [m for p in parts[1:] for m in p])
