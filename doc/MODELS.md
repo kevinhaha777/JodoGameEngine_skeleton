@@ -208,6 +208,39 @@ arms); `grip_l` with a pistol in Idle_Loop (mirrors the right); `shield_l` in Id
 (face out, the back of the hand); `back` with a two-handed axe, a rifle and a shotgun in Walk_Loop (barrel up).
 `hip_l` is not yet checked by eye. UAL has no two-handed rifle clip: long guns in `grip_r` use the pistol clips.
 
+## VRM characters (VRoid)
+
+`code/import_vrm.py` brings VRM characters (what VRoid Studio exports; VRM 0.x and 1.0) onto our skeleton made
+their size, as `vrm/<id>.glb` in the models folder, from `.vrm` files there (`code/models/vrm.json`'s `models`:
+`file`, `skeleton`, and `credit`, what the model's licence asks to be shown). `./build.sh --models` runs it after
+the Fallout 4 import and skips a file that is not there; no .vrm is kept in this repo.
+
+- A .vrm is a .glb whose VRM extension (`VRMC_vrm` in 1.0, `VRM` in 0.x) names its humanoid bones (hips, spine,
+  chest, upperChest, neck, head, leftShoulder, leftUpperArm, ..., leftIndexProximal, ...): vrm.json's `bones` map
+  ours to those names, not to the file's own, so one map fits every VRoid character. Only the left side is
+  written. upperChest is optional: without it, chest is our spine_03 and spine_02 takes nothing.
+- Every bone outside the humanoid (hair, skirt, breasts, a tail: VRM's spring bones) goes with its nearest
+  humanoid parent: it moves with the body, but does not swing.
+- As a Fallout 4 body: our skeleton made the character's size part by part (`torso`, `place`, the same code), its
+  `skeleton` (`build_linux/vrm_<id>.{blend,glb}`) and each joint's move (`.bind.json`), so `code/bind_fo4.py`
+  binds it in the pose it was made in. VRM 1.0 makes characters in a T-pose, so the moves are small.
+- A VRM 0.x character faces glTF's -Z (1.0's and ours +Z): it is turned a half turn.
+- Its expressions (shape keys), spring bones, MToon shading (outline, shade colour) and look-at are left out:
+  the materials keep their base colour and texture. A mesh not skinned to the rig is left out.
+- The engine wears one as an outfit with the character as its body (`seed_san` in JodoGameEngine's
+  outfits.json), and plays the same clips (UAL's, Fallout 4's).
+- Tried with Seed-san (the VRM Consortium's sample, github.com/vrm-c/vrm-specification `samples/Seed-san`,
+  VRM Public License 1.0, "Seed-san model by VirtualCast, Inc."), put in `tmp/vrm/Seed-san.vrm`.
+- One's own character: made in VRoid Studio (free on Steam; on Linux through Proton), exported as VRM 1.0 to
+  `tmp/vrm/vroid_f.vrm` (vrm.json's `vroid_f`), then `./build.sh --models` builds it as the body `f_vroid`, to
+  pick in the editor's BODY row. Another: a line in vrm.json's `models`, a part and a garment in the catalog.
+- VRoid Studio's own sample models (AvatarSample_A - Z, pixiv's: anyone may use and alter them, no credit
+  needed, vroid.pixiv.help/hc/en-us/articles/4402394424089) are exported from it as they are: `avatar_sample_q`
+  (an elf, the body `f_avatar_sample_q`, JodoGameEngine's outfit `elf_q`), from `tmp/vrm/AvatarSample_Q.vrm`.
+  Under Proton, the export did not reach the path chosen in the save dialog (/data/ai_zone): it was left in
+  the prefix's `AppData/Local/Temp/pixiv/VRoid Studio/`, and copied from there. The licence fields in the exported file are
+  VRoid's export defaults, not the sample's terms.
+
 ## Packs used (free Standard versions, CC0)
 
 | Pack | Where | Use |

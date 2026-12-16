@@ -52,6 +52,9 @@ if [[ -n "$MODELS" ]]; then
 	# Fallout 4 models from the user's own mods and game (code/models/fo4.json); skipped when they are not there
 	bl "$ROOT/code/import_fo4.py" -- "$OUT/jodo_humanoid.blend" "$ROOT/code/models/fo4.json" \
 		"${JODO_MODS:-$(cd "$ROOT/.." && pwd)}" "$MODELS_DIR/fo4"
+	# VRM characters (VRoid's) from .vrm files in the models folder (code/models/vrm.json); skipped when not there
+	bl "$ROOT/code/import_vrm.py" -- "$OUT/jodo_humanoid.blend" "$ROOT/code/models/vrm.json" "$MODELS_DIR" \
+		"$MODELS_DIR/vrm"
 	# the catalog's ids (fp_anims and fo4_clips are clip files, made below)
 	CAT=()
 	for i in ${IDS[@]+"${IDS[@]}"}; do [[ "$i" == fp_anims || "$i" == fo4_clips ]] || CAT+=("$i"); done
@@ -80,15 +83,15 @@ if [[ -n "$MODELS" ]]; then
 		[[ ${#IDS[@]} -eq 0 || " ${IDS[*]} " == *" $(basename "$glb" .glb) "* ]] || continue
 		printf '%s: ' "$(basename "$glb" .glb)"
 		rig=jodo_humanoid; [[ "$(basename "$glb")" == fp_* ]] && rig=jodo_fp_arms
-		# a mod body's characters are on our skeleton made its size (code/import_fo4.py)
+		# a mod body's or VRM's characters are on our skeleton made its size (code/import_fo4.py, import_vrm.py)
 		own="$(python3 -I -c 'import json,sys; c=json.load(open(sys.argv[1])); i=sys.argv[2]
 print(next((s[i].get("skeleton","") for s in (c.get("characters",{}),c.get("garments",{}),c.get("bodies",{})) if i in s),""))' \
 			"$ROOT/code/models/catalog.json" "$(basename "$glb" .glb)")"
 		[[ -n "$own" && "$own" != jodo_* && -e "$OUT/$own.glb" ]] && rig="$own"
 		python3 -I "$ROOT/code/compare_gltf.py" "$glb" "$OUT/$rig.glb" | tail -1
 	done
-	# a mod body's skeleton: our bones, each pointing and turning as ours, only longer or shorter
-	for glb in "$OUT"/fo4_*.glb; do
+	# a mod body's or VRM's skeleton: our bones, each pointing and turning as ours, only longer or shorter
+	for glb in "$OUT"/fo4_*.glb "$OUT"/vrm_*.glb; do
 		[[ -e "$glb" ]] || continue
 		printf '%s in jodo_humanoid: ' "$(basename "$glb" .glb)"
 		python3 -I "$ROOT/code/compare_gltf.py" --sized "$glb" "$OUT/jodo_humanoid.glb" | tail -1

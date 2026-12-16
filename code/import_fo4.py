@@ -222,6 +222,51 @@ def rotation_between(a, b):
     return a.rotation_difference(b).to_matrix()
 
 
+def bone_moves(ours, bones, heads, to_ours):
+    """Each of our bones' move from where the body has its joint to ours: (h0, h1, rot, stretch, axis), h0 the
+    body's joint (`heads[first of from]`, made ours by `to_ours`), h1 ours, rot the turn from the body's bone (to
+    its `aim`) to ours, stretch our length over the body's. `bones` as fo4.json's (also code/import_vrm.py's)."""
+    # each of our bones: where the body's bone is, how it turns and scales
+    moves = {}
+    for b in ours.data.bones:
+        m = bones.get(b.name)
+        first = next((n for n in (m or {}).get("from", []) if n in heads), None)
+        if not first:
+            continue
+        h0, h1 = to_ours(heads[first]), b.head_local.copy()  # a copy: edit mode remakes the bones
+        rot, stretch, axis = Matrix.Identity(3), 1.0, None
+        aim = (m or {}).get("aim")
+        child = next((c for c in ours.data.bones if c.name in bones and aim in bones[c.name]["from"]), None)
+        if aim in heads and child is not None:
+            d0 = to_ours(heads[aim]) - h0
+            d1 = child.head_local - h1
+            rot = rotation_between(d0, d1)
+            stretch = d1.length / max(d0.length, 1e-6)
+            axis = d1.normalized()
+        moves[b.name] = (h0, h1, rot, stretch, axis)
+    # a bone placed by others (`at`: the pelvis by the hip joints, where the legs meet the torso) moves as
+    # their middle does
+    for b, m in bones.items():
+        if m.get("at") and b in moves and all(a in moves for a in m["at"]):
+            h0 = sum((moves[a][0] for a in m["at"]), Vector()) / len(m["at"])
+            h1 = sum((moves[a][1] for a in m["at"]), Vector()) / len(m["at"])
+            moves[b] = (h0, h1) + moves[b][2:]
+    # bones that move as another (`with`: the torso, one part) take its move
+    for b, m in bones.items():
+        if m.get("with") and b in moves and m["with"] in moves:
+            moves[b] = moves[m["with"]]
+    # bones with no aim turn as their nearest posed parent
+    for b in ours.data.bones:
+        if b.name in moves and moves[b.name][2] == Matrix.Identity(3) and b.parent and not bones.get(b.name, {}).get("with"):
+            p = b.parent
+            while p and (p.name not in moves or moves[p.name][2] == Matrix.Identity(3)):
+                p = p.parent
+            if p:
+                h0, h1, _, _, _ = moves[b.name]
+                moves[b.name] = (h0, h1, moves[p.name][2], 1.0, None)
+    return moves
+
+
 def size_skeleton(ours, bones, torso, fo4, place=()):
     """Our skeleton made the mod body's size, part by part: each bone still turns as ours, so the same clips
     play on it, but is as long as the body's. The torso (`torso`: the bones between the pelvis and the neck, which
@@ -408,44 +453,7 @@ def build(mid, spec, bones, ours, src, models):
                for first in [next((n for n in m["from"] if n in heads), None)] if first}
         t = size_skeleton(ours, bones, TORSO, fo4, PLACE)
 
-    # each of our bones: where its FO4 bone is, how it turns and scales
-    moves = {}
-    for b in ours.data.bones:
-        m = bones.get(b.name)
-        first = next((n for n in (m or {}).get("from", []) if n in heads), None)
-        if not first:
-            continue
-        h0, h1 = to_ours(heads[first]), b.head_local.copy()  # a copy: edit mode remakes the bones
-        rot, stretch, axis = Matrix.Identity(3), 1.0, None
-        aim = (m or {}).get("aim")
-        child = next((c for c in ours.data.bones if c.name in bones and aim in bones[c.name]["from"]), None)
-        if aim in heads and child is not None:
-            d0 = to_ours(heads[aim]) - h0
-            d1 = child.head_local - h1
-            rot = rotation_between(d0, d1)
-            stretch = d1.length / max(d0.length, 1e-6)
-            axis = d1.normalized()
-        moves[b.name] = (h0, h1, rot, stretch, axis)
-    # a bone placed by others (`at`: the pelvis by the hip joints, where the legs meet the torso) moves as
-    # their middle does
-    for b, m in bones.items():
-        if m.get("at") and b in moves and all(a in moves for a in m["at"]):
-            h0 = sum((moves[a][0] for a in m["at"]), Vector()) / len(m["at"])
-            h1 = sum((moves[a][1] for a in m["at"]), Vector()) / len(m["at"])
-            moves[b] = (h0, h1) + moves[b][2:]
-    # bones that move as another (`with`: the torso, one part) take its move
-    for b, m in bones.items():
-        if m.get("with") and b in moves and m["with"] in moves:
-            moves[b] = moves[m["with"]]
-    # bones with no aim turn as their nearest posed parent
-    for b in ours.data.bones:
-        if b.name in moves and moves[b.name][2] == Matrix.Identity(3) and b.parent and not bones.get(b.name, {}).get("with"):
-            p = b.parent
-            while p and (p.name not in moves or moves[p.name][2] == Matrix.Identity(3)):
-                p = p.parent
-            if p:
-                h0, h1, _, _, _ = moves[b.name]
-                moves[b.name] = (h0, h1, moves[p.name][2], 1.0, None)
+    moves = bone_moves(ours, bones, heads, to_ours)
 
     def move(bone, p):
         h0, h1, rot, stretch, axis = moves[bone]

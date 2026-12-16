@@ -1,0 +1,214 @@
+{
+ "note": "VRM characters (VRoid Studio's, VRM 0.x and 1.0) brought onto our skeleton by code/import_vrm.py, from .vrm files under the models folder (tmp/, or JODO_MODELS; none is kept here): `models` are built as vrm/<id>.glb. A VRM names its humanoid bones (its VRM/VRMC_vrm extension), so `bones` maps each of our bones to humanoid bones, not to the file's own names: `from` (the first is where it is; a VRM bone outside the humanoid goes with its nearest humanoid parent: hair, skirt, breasts), `aim` the humanoid bone it points at, `with` and `at` as in fo4.json. Only the left side is written: the right is the same with right for left. VRM's upperChest is optional: without it, chest is our spine_03 (where the arms hang) and spine_02 takes nothing. As a Fallout 4 body, a character keeps its own size: our skeleton made its size (`torso`, `place` as fo4.json's), written as its `skeleton` with the move of each joint (<skeleton>.bind.json) so the character is bound in the pose its mesh was made in (code/bind_fo4.py). Expressions (shape keys) and spring bones are left out; materials keep their base colour. A model's `credit`: what its licence asks to be shown.",
+ "torso": [
+  "spine_01",
+  "spine_02",
+  "spine_03",
+  "neck_01",
+  "clavicle_l",
+  "clavicle_r"
+ ],
+ "place": [
+  "clavicle_l",
+  "clavicle_r",
+  "upperarm_l",
+  "upperarm_r",
+  "neck_01",
+  "Head",
+  "thigh_l",
+  "thigh_r"
+ ],
+ "bones": {
+  "pelvis": {
+   "from": [
+    "hips"
+   ],
+   "at": [
+    "thigh_l",
+    "thigh_r"
+   ]
+  },
+  "spine_01": {
+   "from": [
+    "spine"
+   ],
+   "aim": "chest",
+   "with": "pelvis"
+  },
+  "spine_02": {
+   "from": [
+    "chest"
+   ],
+   "aim": "upperChest",
+   "with": "pelvis"
+  },
+  "spine_03": {
+   "from": [
+    "upperChest"
+   ],
+   "aim": "neck",
+   "with": "pelvis"
+  },
+  "neck_01": {
+   "from": [
+    "neck"
+   ],
+   "aim": "head"
+  },
+  "Head": {
+   "from": [
+    "head"
+   ]
+  },
+  "clavicle_l": {
+   "from": [
+    "leftShoulder"
+   ],
+   "aim": "leftUpperArm",
+   "with": "pelvis"
+  },
+  "upperarm_l": {
+   "from": [
+    "leftUpperArm"
+   ],
+   "aim": "leftLowerArm"
+  },
+  "lowerarm_l": {
+   "from": [
+    "leftLowerArm"
+   ],
+   "aim": "leftHand"
+  },
+  "hand_l": {
+   "from": [
+    "leftHand"
+   ],
+   "aim": "leftMiddleProximal"
+  },
+  "thigh_l": {
+   "from": [
+    "leftUpperLeg"
+   ],
+   "aim": "leftLowerLeg"
+  },
+  "calf_l": {
+   "from": [
+    "leftLowerLeg"
+   ],
+   "aim": "leftFoot"
+  },
+  "foot_l": {
+   "from": [
+    "leftFoot"
+   ],
+   "aim": "leftToes"
+  },
+  "ball_l": {
+   "from": [
+    "leftToes"
+   ]
+  },
+  "thumb_01_l": {
+   "from": [
+    "leftThumbMetacarpal"
+   ],
+   "aim": "leftThumbProximal"
+  },
+  "thumb_02_l": {
+   "from": [
+    "leftThumbProximal"
+   ],
+   "aim": "leftThumbDistal"
+  },
+  "thumb_03_l": {
+   "from": [
+    "leftThumbDistal"
+   ]
+  },
+  "index_01_l": {
+   "from": [
+    "leftIndexProximal"
+   ],
+   "aim": "leftIndexIntermediate"
+  },
+  "index_02_l": {
+   "from": [
+    "leftIndexIntermediate"
+   ],
+   "aim": "leftIndexDistal"
+  },
+  "index_03_l": {
+   "from": [
+    "leftIndexDistal"
+   ]
+  },
+  "middle_01_l": {
+   "from": [
+    "leftMiddleProximal"
+   ],
+   "aim": "leftMiddleIntermediate"
+  },
+  "middle_02_l": {
+   "from": [
+    "leftMiddleIntermediate"
+   ],
+   "aim": "leftMiddleDistal"
+  },
+  "middle_03_l": {
+   "from": [
+    "leftMiddleDistal"
+   ]
+  },
+  "ring_01_l": {
+   "from": [
+    "leftRingProximal"
+   ],
+   "aim": "leftRingIntermediate"
+  },
+  "ring_02_l": {
+   "from": [
+    "leftRingIntermediate"
+   ],
+   "aim": "leftRingDistal"
+  },
+  "ring_03_l": {
+   "from": [
+    "leftRingDistal"
+   ]
+  },
+  "pinky_01_l": {
+   "from": [
+    "leftLittleProximal"
+   ],
+   "aim": "leftLittleIntermediate"
+  },
+  "pinky_02_l": {
+   "from": [
+    "leftLittleIntermediate"
+   ],
+   "aim": "leftLittleDistal"
+  },
+  "pinky_03_l": {
+   "from": [
+    "leftLittleDistal"
+   ]
+  }
+ },
+ "models": {
+  "seed_san": {
+   "file": "vrm/Seed-san.vrm",
+   "skeleton": "vrm_seed_san",
+   "credit": "Seed-san model by VirtualCast, Inc. (VRM Public License 1.0, https://vrm.dev/licenses/1.0/); the VRM Consortium's sample, github.com/vrm-c/vrm-specification"
+  },
+  "vroid_f": {
+   "file": "vrm/vroid_f.vrm",
+   "skeleton": "vrm_vroid_f",
+   "credit": "made by the user in VRoid Studio (exported as VRM 1.0 to tmp/vrm/vroid_f.vrm)"
+  },
+  "avatar_sample_q": {
+   "file": "vrm/AvatarSample_Q.vrm",
+   "skeleton": "vrm_avatar_sample_q",
+   "credit": "AvatarSample_Q by pixiv VRoid Project, a VRoid Studio sample model: anyone may use and alter it, no credit needed (vroid.pixiv.help/hc/en-us/articles/4402394424089); exported from VRoid Studio as VRM 1.0"
+  }
+ }
+}
