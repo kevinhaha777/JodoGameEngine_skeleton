@@ -483,5 +483,31 @@
    "of": "hand_l",
    "share": 0.64
   }
+ },
+ "clips": {
+  "note": "FO4's own clips, built by code/fo4_clips.py from the user's game (Fallout4 - Animations.ba2) onto our skeleton as build_linux/models/fo4_clips.glb, for the engine beside Quaternius' clips: `list` names each clip (under meshes/actors/character/animations/), `bind` the body skeleton whose bind (<bind>.bind.json) the clips are turned for, so a body bound in FO4's pose moves as in the game.",
+  "bind": "fo4_cbbe_alone",
+  "list": {
+   "FO4_Idle": "mt/neutral/female/posea_idle1.hkx",
+   "FO4_Idle_Flavor": "mt/player/female/posea_idleflavor1.hkx",
+   "FO4_Talk": "mt/neutral/female/posea_talk_m1.hkx",
+   "FO4_Walk": "mt/neutral/female/walkforward.hkx",
+   "FO4_Jog": "mt/neutral/female/jogforward.hkx",
+   "FO4_Run": "mt/neutral/female/runforward.hkx",
+   "FO4_Sprint": "mt/neutral/female/sprintforward.hkx",
+   "FO4_Jump": "mt/neutral/female/jumpinplace.hkx",
+   "FO4_Turn_Left": "mt/neutral/female/turninplaceleft90.hkx",
+   "FO4_Pistol_Idle": "weapon/pistol/player/wpnidleready.hkx",
+   "FO4_Pistol_Aim": "weapon/pistol/player/wpnidlesighted.hkx",
+   "FO4_Pistol_Fire": "weapon/pistol/player/wpnfiresinglesighted.hkx",
+   "FO4_Pistol_Reload": "weapon/pistol/player/wpnreload.hkx",
+   "FO4_Pistol_Walk": "weapon/pistol/player/wpnwalkforwardready.hkx",
+   "FO4_Pistol_Run": "weapon/pistol/player/wpnrunforwardready.hkx",
+   "FO4_Pistol_Sprint": "weapon/pistol/player/wpnsprint.hkx",
+   "FO4_Pistol_Sneak": "weapon/pistol/player/sneakwpnidleready.hkx",
+   "FO4_Pistol_Sneak_Walk": "weapon/pistol/player/sneakwpnwalkforwardready.hkx",
+   "FO4_Rifle_Idle": "weapon/gripriflestraight/player/wpnidleready.hkx",
+   "FO4_Rifle_Aim": "weapon/gripriflestraight/player/wpnidlesighted.hkx"
+  }
  }
 }

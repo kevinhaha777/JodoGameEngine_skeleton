@@ -52,10 +52,20 @@ if [[ -n "$MODELS" ]]; then
 	# Fallout 4 models from the user's own mods and game (code/models/fo4.json); skipped when they are not there
 	bl "$ROOT/code/import_fo4.py" -- "$OUT/jodo_humanoid.blend" "$ROOT/code/models/fo4.json" \
 		"${JODO_MODS:-$(cd "$ROOT/.." && pwd)}" "$MODELS_DIR/fo4"
-	bl "$ROOT/code/assemble.py" -- "$OUT/jodo_humanoid.blend" "$ROOT/code/models/catalog.json" \
-		"$ROOT/code/models/sockets.json" "$MODELS_DIR" "$OUT/models" ${IDS[@]+"${IDS[@]}"}
-	# characters on a mod body's skeleton: bound in the pose their mesh was made in, as the game binds it
-	python3 -I "$ROOT/code/bind_fo4.py" "$ROOT/code/models/catalog.json" "$OUT" "$OUT/models" ${IDS[@]+"${IDS[@]}"}
+	# the catalog's ids (fp_anims and fo4_clips are clip files, made below)
+	CAT=()
+	for i in ${IDS[@]+"${IDS[@]}"}; do [[ "$i" == fp_anims || "$i" == fo4_clips ]] || CAT+=("$i"); done
+	if [[ ${#IDS[@]} -eq 0 || ${#CAT[@]} -gt 0 ]]; then
+		bl "$ROOT/code/assemble.py" -- "$OUT/jodo_humanoid.blend" "$ROOT/code/models/catalog.json" \
+			"$ROOT/code/models/sockets.json" "$MODELS_DIR" "$OUT/models" ${CAT[@]+"${CAT[@]}"}
+		# characters on a mod body's skeleton: bound in the pose their mesh was made in, as the game binds it
+		python3 -I "$ROOT/code/bind_fo4.py" "$ROOT/code/models/catalog.json" "$OUT" "$OUT/models" ${CAT[@]+"${CAT[@]}"}
+	fi
+	# Fallout 4's own clips on our skeleton, from the user's game (fo4.json `clips`); skipped without it
+	if [[ ${#IDS[@]} -eq 0 || " ${IDS[*]} " == *" fo4_clips "* ]]; then
+		bl "$ROOT/code/fo4_clips.py" -- "$OUT/jodo_humanoid.blend" "$ROOT/code/models/fo4.json" "$OUT" \
+			"$OUT/models/fo4_clips.glb"
+	fi
 	FINGERS="$(python3 -I -c 'import json,sys; print(json.load(open(sys.argv[1]))["fingers"]["file"])' "$ROOT/code/anims/fp_clips.json")"
 	if [[ ${#IDS[@]} -eq 0 || " ${IDS[*]} " == *" fp_anims "* ]]; then
 		if [[ -e "$MODELS_DIR/$FINGERS" ]]; then

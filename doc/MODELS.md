@@ -125,6 +125,14 @@ what is not there. These files are the mods' and the game's: for the user's own 
   the joint's move from FO4's place to ours, `<skeleton>.bind.json` from the importer). At rest it is the same
   mesh; in a pose each joint moves its vertices once, from where they were made, as the game does, not first
   bent into our T-pose and then bent again (which creased the shoulders, hips and knees).
+- FO4's own clips (fo4.json's `clips`, `code/fo4_clips.py`, run by `./build.sh --models` when the game is there):
+  the clips `list` names, read from the user's `Fallout4 - Animations.ba2` (`code/hkx.py`), each of our bones turned
+  as its FO4 bone turns from FO4's rest, starting from where our bone was in that rest (its move in
+  `<bind>.bind.json`), the hips moved as FO4's pelvis under its root (in place); written as
+  `build_linux/models/fo4_clips.glb`, clips `FO4_*` on our rig (a speck of mesh skinned to it, so a glTF reader
+  makes it a skeleton). FO4's rest is the bind the mod body's mesh was made in, so on `f_cbbe_alone` the mesh
+  moves as the game moves it; on our other characters the same moves. The engine adds them to Quaternius' clips
+  (models.json `anims.more`). Without the game none is made.
 - Twist joints (fo4.json's `twist`): FO4's upper arm and forearm twist bones (UpperTwist1/2, ForeArm2/3) are
   joints of their own under our upper arm and forearm, not folded into them. The clips do not turn them: the
   engine does, each a `share` of a twist (glTF extras `{"twist": {"of", "share"}}` on the joint): the forearm's
