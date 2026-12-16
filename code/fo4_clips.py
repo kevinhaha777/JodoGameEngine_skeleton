@@ -10,7 +10,10 @@ is given the turn its FO4 bone makes from FO4's rest, from where our bone was in
 W = D @ rot^-1 @ R, D the FO4 bone's turn from rest (in our axes), rot the bone's turn from FO4's rest to ours (its
 move), R our bone's rest. Then the mesh moves as the game moves it, bone by bone; FO4's rest is the bind the mesh
 was made in (the animation skeleton's rest is the body's bind). Our bones FO4 has none of follow their parent; the
-twist joints the engine turns. The hips move as FO4's pelvis does under its root (in place).
+twist joints the engine turns. The hips move as FO4's pelvis does under its root (in place), made our size (as
+much less as our pelvis is lower than FO4's: the engine makes it each body's size again); how far a clip goes in
+a play (FO4's root motion, made our size the same way) is the animation's extras `metres`, so the engine plays a
+walk by the distance walked.
 """
 import json
 import math
@@ -123,6 +126,8 @@ def main():
             walk(b)
     root, pelvis = index.get("Root"), index[fo4_bone(names, bones["pelvis"])]
     hips = next(b.name for b in order if drive.get(b.name, (None,))[0] == pelvis)
+    # FO4's moves made our size: our pelvis's height over FO4's
+    size = arm.data.bones[hips].head_local.z / (rest_w[pelvis][0].z * k)
 
     arm.animation_data_create()
     for b in arm.pose.bones:
@@ -133,10 +138,15 @@ def main():
         if path not in arc.index:
             print("fo4_clips: %s: no %s" % (clip_name, path))
             continue
-        clip = hkx.Clip(hkx.Pack(arc.read(path)))
+        pack = hkx.Pack(arc.read(path))
+        clip = hkx.Clip(pack)
+        travel = hkx.root_motion(pack)
         moved = set(clip.tracks)
         act = bpy.data.actions.new(clip_name)
         act.use_fake_user = True
+        metres = math.hypot(travel[-1][0], travel[-1][1]) * k * size if travel else 0.0
+        if metres > 0.05:
+            act["metres"] = round(metres, 4)
         arm.animation_data.action = act
         keys = {}  # (data path, index) -> [frame, value, ...]
         last = {}
@@ -170,7 +180,7 @@ def main():
                     d = w[pelvis][0] - rest_w[pelvis][0]
                     if root is not None:
                         d -= w[root][0] - rest_w[root][0]
-                    loc = b.matrix_local.to_3x3().inverted() @ (TURN @ d * k)
+                    loc = b.matrix_local.to_3x3().inverted() @ (TURN @ d * (k * size))
                     for c in range(3):
                         keys.setdefault((pb + ".location", c), []).extend((frame, loc[c]))
         for (dp, c), fv in keys.items():
@@ -182,8 +192,9 @@ def main():
             fc.update()
         arm.animation_data.action = None
         made.append(clip_name)
-        print("fo4_clips: %s <- %s: %d frames at %g fps, %d of %d bones moved" % (
-            clip_name, rel, clip.frames, clip.fps, len(moved), len(names)))
+        print("fo4_clips: %s <- %s: %d frames at %g fps, %d of %d bones moved%s" % (
+            clip_name, rel, clip.frames, clip.fps, len(moved), len(names),
+            ", %.3f m a play (our size)" % metres if "metres" in act else ""))
     if not made:
         print("skipped fo4_clips: none of the clips found")
         return
@@ -200,7 +211,7 @@ def main():
     speck.select_set(True)
     bpy.context.view_layer.objects.active = arm
     bpy.ops.export_scene.gltf(filepath=out, export_format="GLB", use_selection=True, export_animations=True,
-                              export_animation_mode="ACTIONS", export_force_sampling=True, export_skins=True)
+                              export_animation_mode="ACTIONS", export_force_sampling=True, export_skins=True, export_extras=True)
     print("built fo4_clips: %d clips -> %s" % (len(made), out))
 
 

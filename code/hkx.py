@@ -92,6 +92,16 @@ def skeleton(pack):
     return names, parents, ref
 
 
+def root_motion(pack):
+    """A clip's root motion (its hkaDefaultAnimatedReferenceFrame): [(x, y, z, turn)] a sample a frame, from where
+    it starts; [] without one."""
+    o = pack.of("hkaDefaultAnimatedReferenceFrame")
+    if not o:
+        return []
+    at, n = pack.array(o[0] + 72)
+    return [struct.unpack_from("<4f", pack.d, pack.base + at + 16 * i) for i in range(n or 0)]
+
+
 def _align(p, n):
     return (p + n - 1) // n * n
 

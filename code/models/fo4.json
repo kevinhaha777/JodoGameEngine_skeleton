@@ -485,7 +485,7 @@
   }
  },
  "clips": {
-  "note": "FO4's own clips, built by code/fo4_clips.py from the user's game (Fallout4 - Animations.ba2) onto our skeleton as build_linux/models/fo4_clips.glb, for the engine beside Quaternius' clips: `list` names each clip (under meshes/actors/character/animations/), `bind` the body skeleton whose bind (<bind>.bind.json) the clips are turned for, so a body bound in FO4's pose moves as in the game.",
+  "note": "FO4's own clips, built by code/fo4_clips.py from the user's game (Fallout4 - Animations.ba2) onto our skeleton as build_linux/models/fo4_clips.glb, for the engine beside Quaternius' clips: `list` names each clip (under meshes/actors/character/animations/), `bind` the body skeleton whose bind (<bind>.bind.json) the clips are turned for, so a body bound in FO4's pose moves as in the game; each clip's FO4 root motion is its `metres` (glTF extras), how far it goes in a play.",
   "bind": "fo4_cbbe_alone",
   "list": {
    "FO4_Idle": "mt/neutral/female/posea_idle1.hkx",
@@ -507,7 +507,12 @@
    "FO4_Pistol_Sneak": "weapon/pistol/player/sneakwpnidleready.hkx",
    "FO4_Pistol_Sneak_Walk": "weapon/pistol/player/sneakwpnwalkforwardready.hkx",
    "FO4_Rifle_Idle": "weapon/gripriflestraight/player/wpnidleready.hkx",
-   "FO4_Rifle_Aim": "weapon/gripriflestraight/player/wpnidlesighted.hkx"
+   "FO4_Rifle_Aim": "weapon/gripriflestraight/player/wpnidlesighted.hkx",
+   "FO4_Hit": "1hm/hitchestfront.hkx",
+   "FO4_Hit_Head": "1hm/hitheadfront.hkx",
+   "FO4_Death": "deathchest01.hkx",
+   "FO4_Melee_Idle": "1hm/idle.hkx",
+   "FO4_Melee_Attack": "1hm/attackstandinga.hkx"
   }
  }
 }

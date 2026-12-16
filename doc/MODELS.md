@@ -128,7 +128,8 @@ what is not there. These files are the mods' and the game's: for the user's own 
 - FO4's own clips (fo4.json's `clips`, `code/fo4_clips.py`, run by `./build.sh --models` when the game is there):
   the clips `list` names, read from the user's `Fallout4 - Animations.ba2` (`code/hkx.py`), each of our bones turned
   as its FO4 bone turns from FO4's rest, starting from where our bone was in that rest (its move in
-  `<bind>.bind.json`), the hips moved as FO4's pelvis under its root (in place); written as
+  `<bind>.bind.json`), the hips moved as FO4's pelvis under its root (in place) and how far a clip goes in a play (FO4's root
+  motion: glTF extras `metres`), both made our size (the engine makes them each body's size); written as
   `build_linux/models/fo4_clips.glb`, clips `FO4_*` on our rig (a speck of mesh skinned to it, so a glTF reader
   makes it a skeleton). FO4's rest is the bind the mod body's mesh was made in, so on `f_cbbe_alone` the mesh
   moves as the game moves it; on our other characters the same moves. The engine adds them to Quaternius' clips
