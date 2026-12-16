@@ -17,7 +17,7 @@ OUT="$ROOT/build_linux"
 SKEL="$ROOT/code/skeleton/jodo_humanoid.json"
 MODELS_DIR="${JODO_MODELS:-$ROOT/tmp}"
 mkdir -p "$OUT"
-bl() { "$BLENDER" --background --factory-startup --python-exit-code 1 --python "$@" 2>&1 | grep -E '^(built|dumped|several|checked|animations|assembled|imported|skipped|index|[a-z_0-9]+: [0-9]+ body|Error|Traceback|  )'; return "${PIPESTATUS[0]}"; }
+bl() { "$BLENDER" --background --factory-startup --python-exit-code 1 --python "$@" 2>&1 | grep -E '^(built|dumped|several|checked|animations|assembled|imported|skipped|face from|body weight|left out|the save is|index|[a-z_0-9]+: [0-9]+ body|Error|Traceback|  )'; return "${PIPESTATUS[0]}"; }
 
 MODELS="" REFS=() IDS=()
 for arg in "$@"; do
@@ -54,6 +54,8 @@ if [[ -n "$MODELS" ]]; then
 		"${JODO_MODS:-$(cd "$ROOT/.." && pwd)}" "$MODELS_DIR/fo4"
 	bl "$ROOT/code/assemble.py" -- "$OUT/jodo_humanoid.blend" "$ROOT/code/models/catalog.json" \
 		"$ROOT/code/models/sockets.json" "$MODELS_DIR" "$OUT/models" ${IDS[@]+"${IDS[@]}"}
+	# characters on a mod body's skeleton: bound in the pose their mesh was made in, as the game binds it
+	python3 -I "$ROOT/code/bind_fo4.py" "$ROOT/code/models/catalog.json" "$OUT" "$OUT/models" ${IDS[@]+"${IDS[@]}"}
 	FINGERS="$(python3 -I -c 'import json,sys; print(json.load(open(sys.argv[1]))["fingers"]["file"])' "$ROOT/code/anims/fp_clips.json")"
 	if [[ ${#IDS[@]} -eq 0 || " ${IDS[*]} " == *" fp_anims "* ]]; then
 		if [[ -e "$MODELS_DIR/$FINGERS" ]]; then

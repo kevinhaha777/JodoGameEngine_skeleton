@@ -7,7 +7,8 @@
 - Bone names, parents and rest pose follow Quaternius' rig (read from UAL1_Standard.glb); after any change to the
   skeleton, `./build.sh <UAL .glb>` must still say `same` and `play the same`.
 - [doc/MODELS.md](doc/MODELS.md) for the model system (code/models/*.json, code/assemble.py): characters must stay
-  `same` as the skeleton after `./build.sh --models`; check holds by eye with `./run.sh preview`. A mod body
+  `same` as the skeleton after `./build.sh --models` (a mod body's twist
+  joints aside: the engine turns them); check holds by eye with `./run.sh preview`. A mod body
   (Fallout 4) keeps the mod's size: our skeleton made its size part by part (`--sized`: same bones and turns, joints where the mod has them),
   and its characters `same` as that; without a mod, our size.
 - Weapons and props are low-poly; only characters need good models.

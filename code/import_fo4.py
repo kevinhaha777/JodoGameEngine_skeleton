@@ -28,6 +28,7 @@ METRE = None  # FO4 units a metre, from fo4.json's `metre`
 PLACE = ()  # fo4.json's `place`: joints put where the mod body has them (size_skeleton)
 TORSO = None  # fo4.json's `torso`: our bones scaled as one part when our skeleton is made a body's size
 SKELETONS = None  # where a body's skeleton is written (beside ours)
+TWIST = {}  # fo4.json's `twist`, both sides: joints ours lacks that FO4's clips turn, added under ours
 
 
 def save_skeleton(ours, name):
@@ -41,7 +42,20 @@ def save_skeleton(ours, name):
     bpy.ops.object.select_all(action="DESELECT")
     ours.select_set(True)
     bpy.ops.export_scene.gltf(filepath=base + ".glb", export_format="GLB", use_selection=True,
-                              export_animations=False)
+                              export_animations=False, export_extras=True)
+
+
+def save_bind(moves, name):
+    """NAME.bind.json beside the skeleton: for each joint, the move (4x4, rows, the armature's space) from where
+    the body's mesh is made (FO4's bind pose, in our axes and size) to our rest, as the vertices on that joint
+    were moved. code/bind_fo4.py gives the built characters back the mesh as made and binds it there, so a joint
+    turns it from the pose it was made in, as the game does, not from ours."""
+    out = {}
+    for b, (h0, h1, rot, stretch, _) in sorted(moves.items()):
+        m = Matrix.Translation(h1) @ (rot * stretch).to_4x4() @ Matrix.Translation(-h0)
+        out[b] = [round(x, 7) for row in m for x in row]
+    with open(os.path.join(SKELETONS, name + ".bind.json"), "w", encoding="utf-8") as f:
+        json.dump({"note": save_bind.__doc__.split("\n")[0] + " (code/import_fo4.py)", "joints": out}, f, indent=1)
 
 
 def mirror(name):
@@ -49,6 +63,49 @@ def mirror(name):
         if name.startswith(a):
             return b + name[len(a):]
     return name
+
+
+def full_twist(twist):
+    """fo4.json's `twist` with the right side made from the left."""
+    out = dict(twist)
+    r = lambda n: n[:-2] + "_r" if n.endswith("_l") else n  # noqa: E731
+    for name, t in twist.items():
+        if name.endswith("_l"):
+            out.setdefault(r(name), dict(t, parent=r(t["parent"]), of=r(t["of"]), **{"from": [mirror(n) for n in t["from"]]}))
+    return out
+
+
+def add_twists(ours, moves, heads, to_ours):
+    """The `twist` joints the body has: each under its parent, where FO4 has it along the parent's length,
+    turned as the parent, moving its vertices as the parent's; `twist` on the bone (the joint's glTF extras) says
+    how the engine turns it. Returns {FO4 bone: twist joint} for the weights."""
+    made = {}
+    bpy.context.view_layer.objects.active = ours
+    bpy.ops.object.mode_set(mode="EDIT")
+    eb = ours.data.edit_bones
+    for name, t in sorted(TWIST.items()):
+        first = next((n for n in t["from"] if n in heads), None)
+        if not first or t["parent"] not in moves or t["parent"] not in eb:
+            continue
+        par = eb[t["parent"]]
+        h0, h1, rot, stretch, _ = moves[t["parent"]]
+        at = h1 + rot @ (to_ours(heads[first]) - h0) * stretch
+        ax = par.tail - par.head
+        u = max(0.05, min(0.95, (at - par.head).dot(ax) / ax.length_squared))
+        e = eb.get(name) or eb.new(name)
+        e.head = par.head + ax * u
+        e.tail = e.head + ax * 0.1
+        e.roll = par.roll
+        e.parent = par
+        e.use_connect = False
+        made[name] = t
+    bpy.ops.object.mode_set(mode="OBJECT")
+    owner = {}
+    for name, t in made.items():
+        ours.pose.bones[name]["twist"] = {"of": t["of"], "share": t["share"]}
+        moves[name] = moves[t["parent"]]
+        owner.update({n: name for n in t["from"]})
+    return owner
 
 
 def full_map(bones):
@@ -66,9 +123,9 @@ def full_map(bones):
 
 
 class Sources:
-    """A file named in fo4.json: a path under the mods folder, or `game:PATH`, found as the game finds it in its
-    `Data` folder (the first of fo4.json's `game` that exists, or JODO_FO4): a loose file first, then the mods'
-    archives, then the game's own (`Fallout4 - *.ba2`)."""
+    """A file named in fo4.json: a path under the mods folder (`ARCHIVE.ba2:PATH` for one in a mod's archive), or
+    `game:PATH`, found as the game finds it in its `Data` folder (the first of fo4.json's `game` that exists, or
+    JODO_FO4): a loose file first, then the mods' archives, then the game's own (`Fallout4 - *.ba2`)."""
 
     def __init__(self, mods, game_dirs, cache):
         self.mods, self.cache = mods, cache
@@ -102,12 +159,28 @@ class Sources:
                 return "ba2", a
         return None
 
+    def in_archive(self, name):
+        """A mod's archive and the file in it, for `ARCHIVE.ba2:PATH`; None for a loose file."""
+        at = name.lower().find(".ba2:")
+        if at < 0:
+            return None
+        a = os.path.join(self.mods, name[:at + 4])
+        if a not in self.opened:
+            self.opened[a] = ba2.Ba2(a) if os.path.exists(a) else None
+        return self.opened[a], name[at + 5:].lower()
+
     def exists(self, name):
         if name.startswith("game:"):
             return bool(self.game) and self.find(name) is not None
+        arc = self.in_archive(name)
+        if arc:
+            return arc[0] is not None and arc[1] in arc[0].index
         return os.path.exists(os.path.join(self.mods, name))
 
     def data(self, name):
+        arc = None if name.startswith("game:") else self.in_archive(name)
+        if arc:
+            return arc[0].read(arc[1])
         if not name.startswith("game:"):
             with open(os.path.join(self.mods, name), "rb") as f:
                 return f.read()
@@ -119,12 +192,15 @@ class Sources:
 
     def path(self, name):
         """A file Blender can open: a loose file as it is, an archived one written to the cache."""
-        if not name.startswith("game:"):
+        arc = None if name.startswith("game:") else self.in_archive(name)
+        if not name.startswith("game:") and not arc:
             return os.path.join(self.mods, name)
-        kind, where = self.find(name)
-        if kind == "loose":
-            return where
-        out = os.path.join(self.cache, name[5:].replace("/", "_"))
+        if not arc:
+            kind, where = self.find(name)
+            if kind == "loose":
+                return where
+        inner = arc[1] if arc else name[5:]
+        out = os.path.join(self.cache, inner.replace("/", "_"))
         if not os.path.exists(out):
             os.makedirs(self.cache, exist_ok=True)
             with open(out, "wb") as f:
@@ -209,16 +285,31 @@ def size_skeleton(ours, bones, torso, fo4, place=()):
 
 
 def read_shapes(spec, src):
+    """The shapes of a model's files (an `optional` one left out when its files are not there: a part only the
+    game has); with the user's save (its face, its body weight) unless the model says `save`: false, and when
+    the game's files the save is read through are there (`the_save`)."""
     out = []
+    save = spec.get("save", True)
     for sh in spec["shapes"]:
+        if sh.get("optional") and not all(src.exists(f) for f in files_of(sh)):
+            print("left out %s: not found" % sh["file"])
+            continue
         for s in nif.Nif(sh["file"], src.data(sh["file"])).shapes():
             if sh.get("only") and s["name"] not in sh["only"]:
+                continue
+            if not save:
+                out.append((s, sh))
                 continue
             if sh.get("face"):
                 s = dict(s, positions=save_face(s, src, sh["face"]))
             s = dict(s, positions=weighted(s, src))
             out.append((s, sh))
     return out
+
+
+def files_of(sh):
+    """The files a shape is read from: its mesh, its texture, its face's."""
+    return [f for f in (sh["file"], sh.get("texture"), *(sh.get("face") or {}).values()) if f]
 
 
 def weighted(shape, src):
@@ -252,12 +343,17 @@ _face_cache = {}
 
 def the_save(src):
     """What the user's latest save says of the body (code/fo4_face.py), read once: {morphs, skel, offsets, tints,
-    scales}; None without a save."""
+    scales}; None without a save, or without the game's files it is read through."""
     if not FACE:
         return None
     if "save" not in _face_cache:
         save = fo4_face.latest_save(FACE["saves"])
-        if not save:
+        lost = [FACE[k] for k in ("race", "skeleton", "regions", "tint_race") if not src.exists(FACE[k])]
+        if save and lost:
+            # the save keeps keys into the game's race (its morphs, its tint colours): read through these
+            print("the save is read through %s, not found: the body and head as they are" % ", ".join(lost))
+            _face_cache["save"] = None
+        elif not save:
             print("no save in %s: the body and head as they are" % ", ".join(FACE["saves"]))
             _face_cache["save"] = None
         else:
@@ -311,9 +407,6 @@ def build(mid, spec, bones, ours, src, models):
         fo4 = {b: to_ours(heads[first]) for b, m in bones.items()
                for first in [next((n for n in m["from"] if n in heads), None)] if first}
         t = size_skeleton(ours, bones, TORSO, fo4, PLACE)
-        if spec.get("skeleton"):
-            save_skeleton(ours, spec["skeleton"])
-            print("%s: skeleton %s, torso x%.3f" % (mid, spec["skeleton"], t))
 
     # each of our bones: where its FO4 bone is, how it turns and scales
     moves = {}
@@ -322,7 +415,7 @@ def build(mid, spec, bones, ours, src, models):
         first = next((n for n in (m or {}).get("from", []) if n in heads), None)
         if not first:
             continue
-        h0, h1 = to_ours(heads[first]), b.head_local
+        h0, h1 = to_ours(heads[first]), b.head_local.copy()  # a copy: edit mode remakes the bones
         rot, stretch, axis = Matrix.Identity(3), 1.0, None
         aim = (m or {}).get("aim")
         child = next((c for c in ours.data.bones if c.name in bones and aim in bones[c.name]["from"]), None)
@@ -360,6 +453,13 @@ def build(mid, spec, bones, ours, src, models):
         return h1 + rot @ (p - h0) * stretch
 
     owner = {n: ours_name for ours_name, m in bones.items() for n in m["from"]}
+    # the twist joints FO4's clips turn, under ours, taking their FO4 bones' weights
+    twists = add_twists(ours, moves, heads, to_ours)
+    owner.update(twists)
+    if TORSO is not None and spec.get("skeleton"):
+        save_skeleton(ours, spec["skeleton"])
+        save_bind(moves, spec["skeleton"])
+        print("%s: skeleton %s, torso x%.3f, %d twist joints" % (mid, spec["skeleton"], t, len(set(twists.values()))))
     objs = []
     for s, sh in shapes:
         verts, groups = [], []
@@ -537,17 +637,18 @@ def main():
     with open(cfg_path, encoding="utf-8") as f:
         cfg = json.load(f)
     bones = full_map(cfg["bones"])
-    global METRE, TORSO, SKELETONS, FACE, PLACE
+    global METRE, TORSO, SKELETONS, FACE, PLACE, TWIST
     METRE = cfg.get("metre")
     FACE = cfg.get("face")
     PLACE = cfg.get("place", [])
     TORSO = cfg.get("torso")
+    TWIST = full_twist(cfg.get("twist", {}))
     SKELETONS = os.path.dirname(os.path.abspath(skeleton))
     os.makedirs(out_dir, exist_ok=True)
     src = Sources(mods, cfg.get("game", []), os.path.join(out_dir, "cache"))
     for mid in argv[4:] or [k for k in cfg["models"] if k != "note"]:
         spec = cfg["models"][mid]
-        lost = [f for s in spec["shapes"] for f in (s["file"], s.get("texture")) if f and not src.exists(f)]
+        lost = [f for s in spec["shapes"] if not s.get("optional") for f in files_of(s) if not src.exists(f)]
         if lost:
             print("skipped %s: not in %s: %s" % (mid, mods, ", ".join(lost)))
             continue
@@ -559,7 +660,7 @@ def main():
             print("%s: %d vertices moved out over %s" % (mid, fit_over(objs, body, spec.get("gap", 0.004)), spec["fit_over"]))
         base = os.path.join(out_dir, mid)
         bpy.ops.export_scene.gltf(filepath=base + ".glb", export_format="GLB", export_animations=False,
-                                  export_skins=True)
+                                  export_skins=True, export_extras=True)
         print("imported %s: %d shapes, %d vertices -> %s.glb" % (
             mid, len(objs), sum(len(o.data.vertices) for o in objs), base))
 

@@ -9,6 +9,9 @@ CC0 packs for now; low-poly weapons and props, better models only where they mat
 ./run.sh model ID                        one character in Blender
 ```
 
+`./run.sh preview` takes `PREVIEW_VIEW=side` (from the right) and `PREVIEW_CLOSE=Z,W` (a close look, W metres
+across at height Z: shoulders 1.4,0.9, a face 1.76,0.3).
+
 ## Files
 
 - `code/models/sockets.json`: where things are held. Each socket is a bone and, at rest, a point, a `forward`
@@ -100,7 +103,7 @@ what is not there. These files are the mods' and the game's: for the user's own 
   hairs' cloth bones included) and the FO4 bone it points at (`aim`). The FO4 bind pose (A-pose, facing +Y) is
   turned to ours: each limb part is moved to its joint and turned to point as ours; the torso moves whole, not
   turned (`with`: pelvis), so the breasts and back keep their shape, placed by the hip joints (`at`: our pelvis bone
-  is further back than FO4's). A body's characters (catalog `skeleton`: `fo4_cbbe`) are `same` against its skeleton.
+  is further back than FO4's). A body's characters (catalog `skeleton`: `fo4_cbbe`) are `same` against its skeleton (its twist joints aside).
 - Clips keep the body's lengths: the engine turns each joint as the clip does and keeps the model's distance from
   its parent; what moves (the hips) moves as much more as the hips are higher, and a walk goes as much further.
 - `cbbe_curvy` (body `f_cbbe`): the body BodySlide built, the game's female hands, HiPolyFaces' head (front and
@@ -108,6 +111,27 @@ what is not there. These files are the mods' and the game's: for the user's own 
   `under`): the game's underwear, its own shape only (`only`), placed as the body (`on`) and pushed out over it
   where it would sink in (`fit_over`). `fo4_hair_traveler` (`h_ks_traveler`, slot `hair`): KS Hairdos' Traveler,
   its alpha cutting the strands (`alpha`), tinted. More are more `models` entries.
+- `cbbe_alone` (body `f_cbbe_alone`, skeleton `fo4_cbbe_alone`): made of the mods' own downloads, unpacked under
+  JODO_MODS: CBBE's Curvy body and hands with their textures, HiPolyFaces' seamless head and its rear read from its
+  archive (`ARCHIVE.ba2:PATH`) with Simple Clean Face's texture. The skeleton needs nothing of the game either: as
+  for every body here, it is read from the body's own bind pose (each bone's skin transform in the .nif), not from
+  the game's skeleton.nif. With the game, the save's face, tint layers and body weight, and the game's eyes and
+  lashes (`optional`: only the game has their meshes) with The Eyes of Beauty's textures; it then matches
+  `cbbe_curvy`'s face. Without the game the save cannot be read (its morphs and tint colours are keys into the
+  game's race, Fallout4.esm, and the face bones are the game's skeleton): the head is as HiPolyFaces made it, with
+  no eyes. `save`: false leaves the save out.
+- Bound as made (`code/bind_fo4.py`, plain Python, run by `./build.sh` after assembling): a body's character keeps
+  the mod's mesh in the A-pose it was made in, and each joint binds it there (its inverse bind matrix is ours times
+  the joint's move from FO4's place to ours, `<skeleton>.bind.json` from the importer). At rest it is the same
+  mesh; in a pose each joint moves its vertices once, from where they were made, as the game does, not first
+  bent into our T-pose and then bent again (which creased the shoulders, hips and knees).
+- Twist joints (fo4.json's `twist`): FO4's upper arm and forearm twist bones (UpperTwist1/2, ForeArm2/3) are
+  joints of their own under our upper arm and forearm, not folded into them. The clips do not turn them: the
+  engine does, each a `share` of a twist (glTF extras `{"twist": {"of", "share"}}` on the joint): the forearm's
+  0.32 and 0.64 of the hand's twist under the forearm, the upper arm's -0.92 and -0.46 of its own twist under the
+  clavicle. The shares are FO4's, measured once from its clips (`python3 -I code/fo4_twist.py [FO4 Data]`, which
+  reads the Havok animations with `code/hkx.py`: hk_2014 packfiles, spline-compressed tracks), so the build needs
+  no game file. `compare_gltf.py` allows these joints (helper joints, the engine turns them) beside our bones.
 - The face of the user's latest save (`face`, `code/fo4_face.py`, plain Python): the player's record in the .fos
   gives its morph presets (named by HumanRace in Fallout4.esm, morphs of the head's chargen .tri) and face regions
   (`HumanRaceFacialBoneRegionsFemale.txt`: each moves face bones of `skeleton_female_facebones.nif` between its

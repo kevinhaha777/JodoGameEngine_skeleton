@@ -9,6 +9,8 @@ Plain Python (no bpy). Exit 1 when names or parents differ, or a transform is of
 --sized: OURS is THEIRS made another size and shape (a mod's body: the same bones, its joints where the mod has
 them): where the joints are may differ, but each bone must turn the same and scale the same, so the same clips
 play on it (an engine plays them from the model's own rest places).
+Helper joints (a node whose extras have `twist`: a mod body's twist joints, which the engine turns from the clip)
+are listed and allowed in either file; the bones both have must match.
 """
 import argparse
 import json
@@ -52,6 +54,7 @@ def bone_nodes(gltf):
             "t": n.get("translation", [0, 0, 0]),
             "r": n.get("rotation", [0, 0, 0, 1]),
             "s": n.get("scale", [1, 1, 1]),
+            "helper": "twist" in (n.get("extras") or {}),
         }
     return out
 
@@ -73,8 +76,9 @@ def main():
     o = bone_nodes(read_glb(a.ours))
     t = bone_nodes(read_glb(a.theirs))
     # the armature node itself has no parent among the joints in a skinless file; compare only shared names
-    missing = sorted(set(t) - set(o))
-    extra = sorted(set(o) - set(t))
+    helpers = sorted(n for n in set(o) ^ set(t) if (o.get(n) or t.get(n))["helper"])
+    missing = sorted(set(t) - set(o) - set(helpers))
+    extra = sorted(set(o) - set(t) - set(helpers))
     both = sorted(set(o) & set(t))
     parents = [n for n in both if o[n]["parent"] != t[n]["parent"]]
     if a.sized:
@@ -85,6 +89,8 @@ def main():
     scaled = [(max(abs(x - y) for x, y in zip(o[n]["s"], t[n]["s"])), n) for n in both]
 
     print("%s: %d bone nodes, %s: %d" % (a.ours, len(o), a.theirs, len(t)))
+    if helpers:
+        print("helper joints (the engine turns them): " + ", ".join(helpers))
     if missing:
         print("missing (theirs only): " + ", ".join(missing))
     if extra:

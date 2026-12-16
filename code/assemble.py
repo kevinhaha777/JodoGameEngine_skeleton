@@ -234,7 +234,7 @@ def skin_to_bone(obj, ours, bone):
 def export(base):
     bpy.ops.wm.save_as_mainfile(filepath=base + ".blend")
     bpy.ops.export_scene.gltf(filepath=base + ".glb", export_format="GLB", export_animations=False,
-                              export_morph=True, export_skins=True)
+                              export_morph=True, export_skins=True, export_extras=True)
 
 
 def assemble_held(hid, wid, socket_name, cat, sockets, skeleton, models, out_dir):
